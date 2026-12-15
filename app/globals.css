@@ -50,10 +50,10 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
   --radius-DEFAULT: var(--radius);
-  --font-heading: var(--font-poppins), sans-serif;
-  --font-sans: var(--font-poppins), sans-serif;
-  --font-serif: var(--font-poppins), sans-serif;
-  --font-mono: var(--font-poppins), sans-serif;
+  --font-heading: var(--font-dm-sans), sans-serif;
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-serif: var(--font-dm-sans), sans-serif;
+  --font-mono: var(--font-dm-sans), sans-serif;
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -72,12 +72,12 @@
 @layer base {
   :root {
     /* Centralized Layout and Spacing Variables */
-    --content-max-width: 1280px;
-    --content-padding-x: 1rem;
-    --content-padding-x-sm: 1.5rem;
-    --content-padding-x-lg: 2rem;
-    --font-family-base: var(--font-poppins), sans-serif;
-    --font-family-heading: var(--font-poppins), sans-serif;
+    --content-max-width: 1360px;
+    --content-padding-x: 0.75rem;
+    --content-padding-x-sm: 1.25rem;
+    --content-padding-x-lg: 1.75rem;
+    --font-family-base: var(--font-dm-sans), sans-serif;
+    --font-family-heading: var(--font-dm-sans), sans-serif;
 
     /* Saudi-inspired forest green, warm gold, and cream */
     --background: 42 54% 97%;
@@ -608,7 +608,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-@keyframes home-loader-progress {
+@keyframes entry-loader-progress {
   0% {
     transform: translateX(-120%);
   }

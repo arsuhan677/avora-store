@@ -3,25 +3,13 @@ import { Layout } from "@/components/shared/Layout";
 import { createClient } from "@/utils/supabase/server";
 import type { Metadata, Viewport } from "next";
 import { unstable_cache } from "next/cache";
-import { Poppins } from "next/font/google";
-import localFont from "next/font/local";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const sora = localFont({
-  src: [
-    { path: "../public/fonts/Sora-500.ttf", weight: "500", style: "normal" },
-    { path: "../public/fonts/Sora-600.ttf", weight: "600", style: "normal" },
-    { path: "../public/fonts/Sora-700.ttf", weight: "700", style: "normal" },
-    { path: "../public/fonts/Sora-800.ttf", weight: "800", style: "normal" },
-  ],
-  variable: "--font-sora",
-  display: "swap",
+  weight: "variable",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ashmatech.vercel.app";
@@ -303,7 +291,7 @@ export default async function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${poppins.variable} ${sora.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${dmSans.className} h-full antialiased`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

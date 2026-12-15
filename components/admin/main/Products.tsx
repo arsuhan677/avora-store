@@ -10,7 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   useHideStockMap,
   useProductRatingsMap,
@@ -36,7 +35,6 @@ import { toast } from "sonner";
 import { CsvProductUpload } from "../CsvProductUpload";
 import { ProductFormDialog } from "./ProductFormDialog";
 import { ProductsTable } from "./ProductsTable";
-import { ProductVariantManager } from "./ProductVariantManager";
 
 export default function AdminProducts() {
   const { data: products = [], isLoading, error } = useProducts();
@@ -48,8 +46,7 @@ export default function AdminProducts() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [variantManagerProduct, setVariantManagerProduct] =
-    useState<Product | null>(null);
+  const [productDialogKey, setProductDialogKey] = useState(0);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showBulkDelete, setShowBulkDelete] = useState(false);
@@ -73,7 +70,14 @@ export default function AdminProducts() {
   );
 
   const handleEdit = (product: Product) => {
+    setProductDialogKey((key) => key + 1);
     setEditingProduct(product);
+    setIsDialogOpen(true);
+  };
+
+  const handleAddProduct = () => {
+    setProductDialogKey((key) => key + 1);
+    setEditingProduct(null);
     setIsDialogOpen(true);
   };
 
@@ -155,10 +159,7 @@ export default function AdminProducts() {
           <CsvProductUpload />
           <Button
             className="h-11 rounded-xl bg-brand-gold px-4 font-semibold text-brand-forest shadow-sm transition-colors hover:bg-brand-gold-light"
-            onClick={() => {
-              setEditingProduct(null);
-              setIsDialogOpen(true);
-            }}
+            onClick={handleAddProduct}
           >
             <Plus className="mr-2 h-4 w-4" />
             Add product
@@ -167,6 +168,7 @@ export default function AdminProducts() {
       </header>
 
       <ProductFormDialog
+        key={productDialogKey}
         isOpen={isDialogOpen}
         onOpenChange={(open) => {
           setIsDialogOpen(open);
@@ -277,7 +279,6 @@ export default function AdminProducts() {
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
           onEdit={handleEdit}
-          onManageVariants={setVariantManagerProduct}
           onDelete={setDeleteId}
         />
       </section>
@@ -328,20 +329,6 @@ export default function AdminProducts() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Variant Manager Modal */}
-      <Dialog
-        open={!!variantManagerProduct}
-        onOpenChange={(open) => !open && setVariantManagerProduct(null)}
-      >
-        <DialogContent className="max-w-5xl w-full max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden sm:max-w-5xl">
-          {variantManagerProduct && (
-            <ProductVariantManager
-              productId={variantManagerProduct.id}
-              productName={variantManagerProduct.name}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

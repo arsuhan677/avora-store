@@ -14,16 +14,56 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useSetHideStock,
   useSetProductRating,
 } from "@/hooks/useProductReviews";
 import { useCreateProduct, useUpdateProduct } from "@/hooks/useShopData";
+import { useProductVariants } from "@/hooks/useVariants";
 import { createClient } from "@/utils/supabase/client";
 import { Loader2, Plus, Star, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { MultiImageUpload } from "../ImageUpload";
+
+type ProductVariantDraft = {
+  id?: string;
+  size: string;
+  color: string;
+  sku: string;
+  stock: string;
+  is_active: boolean;
+};
+
+const SIZE_OPTIONS = ["One size", "XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const COLOR_OPTIONS = [
+  { name: "Black", hex: "#171717" },
+  { name: "White", hex: "#ffffff" },
+  { name: "Red", hex: "#ef4444" },
+  { name: "Blue", hex: "#3b82f6" },
+  { name: "Green", hex: "#22c55e" },
+  { name: "Yellow", hex: "#eab308" },
+  { name: "Pink", hex: "#ec4899" },
+  { name: "Orange", hex: "#f97316" },
+  { name: "Purple", hex: "#a855f7" },
+  { name: "Brown", hex: "#78350f" },
+  { name: "Grey", hex: "#64748b" },
+  { name: "Navy", hex: "#1e3a8a" },
+];
+
+const HOMEPAGE_PRODUCT_FLAGS = [
+  {
+    key: "is_new",
+    label: "New Arrivals",
+    description: "Show in the New Arrivals grid",
+  },
+  {
+    key: "is_best_seller",
+    label: "Best Sellers",
+    description: "Show in the Best Sellers grid",
+  },
+] as const;
 
 const generateSlug = (name: string) => {
   return name
@@ -51,11 +91,49 @@ export function ProductFormDialog({
 }: ProductFormDialogProps) {
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
+  const queryClient = useQueryClient();
   const setProductRating = useSetProductRating();
   const setHideStock = useSetHideStock();
   const supabase = createClient();
+  const variantsQuery = useProductVariants(editingProduct?.id || "");
+  const savedVariantDrafts = useMemo(
+    () =>
+      editingProduct
+        ? (variantsQuery.data || [])
+            .filter((variant) => !variant.fabric)
+            .map((variant) => ({
+              id: variant.id,
+              size: variant.size || "",
+              color: variant.color || "",
+              sku: variant.sku,
+              stock: variant.stock.toString(),
+              is_active: variant.is_active ?? true,
+            }))
+        : [],
+    [editingProduct, variantsQuery.data],
+  );
+  const [variantDrafts, setVariantDrafts] =
+    useState<ProductVariantDraft[] | null>(null);
+  const variants = variantDrafts ?? savedVariantDrafts;
+  const hasLegacyFabricOptions = Boolean(
+    variantsQuery.data?.some((variant) => variant.fabric),
+  );
 
-  const [globalFabrics, setGlobalFabrics] = useState<any[]>([]);
+  const updateVariants = (
+    update: (current: ProductVariantDraft[]) => ProductVariantDraft[],
+  ) => {
+    setVariantDrafts((current) => update(current ?? savedVariantDrafts));
+  };
+  const updateVariant = (
+    index: number,
+    changes: Partial<Omit<ProductVariantDraft, "id">>,
+  ) => {
+    updateVariants((current) =>
+      current.map((variant, variantIndex) =>
+        variantIndex === index ? { ...variant, ...changes } : variant,
+      ),
+    );
+  };
 
   const [formData, setFormData] = useState({
     name: "",
@@ -73,24 +151,10 @@ export function ProductFormDialog({
     is_featured: false,
     is_offer: false,
     is_active: true,
-    is_variable: false,
     hide_stock: false,
     rating: 5,
     specifications: [] as { label: string; value: string }[],
-    fabrics: [] as string[],
   });
-
-  useEffect(() => {
-    async function fetchFabrics() {
-      const { data } = await supabase
-        .from("global_fabric_pricing")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true });
-      if (data) setGlobalFabrics(data);
-    }
-    fetchFabrics();
-  }, [supabase]);
 
   const resetForm = () => {
     setFormData({
@@ -109,11 +173,9 @@ export function ProductFormDialog({
       is_featured: false,
       is_offer: false,
       is_active: true,
-      is_variable: false,
       hide_stock: false,
       rating: 5,
       specifications: [],
-      fabrics: [],
     });
   };
 
@@ -144,16 +206,9 @@ export function ProductFormDialog({
         is_featured: editingProduct.is_featured || false,
         is_offer: (editingProduct as any).is_offer || false,
         is_active: (editingProduct as any).is_active ?? true,
-        is_variable: (editingProduct as any).is_variable ?? false,
         hide_stock: existingHideStock,
         rating: existingRating,
         specifications: (editingProduct as any).specifications || [],
-        fabrics: editingProduct.fabrics
-          ? editingProduct.fabrics
-              .split(",")
-              .map((s: string) => s.trim())
-              .filter(Boolean)
-          : [],
       });
     } else if (!editingProduct && isOpen) {
       resetForm();
@@ -180,7 +235,14 @@ export function ProductFormDialog({
       price: parseFloat(formData.price),
       sale_price: formData.sale_price ? parseFloat(formData.sale_price) : null,
       category_id: formData.category_id || null,
-      stock: parseInt(formData.stock),
+      stock: variants.length
+        ? variants.reduce(
+            (total, variant) =>
+              total +
+              (variant.is_active ? parseInt(variant.stock, 10) || 0 : 0),
+            0,
+          )
+        : parseInt(formData.stock, 10),
       sku: formData.sku || `SKU-${Date.now()}`,
       short_description: formData.short_description || null,
       description: formData.description || null,
@@ -189,16 +251,36 @@ export function ProductFormDialog({
       is_best_seller: formData.is_best_seller,
       is_featured: formData.is_featured,
       is_offer: formData.is_offer,
-      is_variable: formData.is_variable,
+      is_variable: variants.length > 0,
+      fabrics: null,
       hide_stock: formData.hide_stock,
       specifications:
         formData.specifications.filter((s) => s.label.trim()).length > 0
           ? formData.specifications.filter((s) => s.label.trim())
           : null,
-      fabrics: formData.fabrics.length > 0 ? formData.fabrics.join(",") : null,
     };
 
     try {
+      if (variantsQuery.isError) {
+        toast.error(`Could not load product options: ${variantsQuery.error.message}`);
+        return;
+      }
+
+      const optionKeys = new Set<string>();
+      for (const variant of variants) {
+        if (!variant.size.trim() && !variant.color.trim()) {
+          toast.error("Each option needs a size or color.");
+          return;
+        }
+
+        const key = `${variant.size.trim().toLowerCase()}|${variant.color.trim().toLowerCase()}`;
+        if (optionKeys.has(key)) {
+          toast.error("Remove duplicate size and color options.");
+          return;
+        }
+        optionKeys.add(key);
+      }
+
       let targetProductId = editingProduct?.id;
 
       if (editingProduct) {
@@ -222,64 +304,56 @@ export function ProductFormDialog({
           hideStock: formData.hide_stock,
         });
 
-        if (formData.fabrics.length > 0) {
-          const { data: existingVariants } = await supabase
+        const existingVariants = variantsQuery.data || [];
+        const retainedIds = new Set(
+          variants.flatMap((variant) => (variant.id ? [variant.id] : [])),
+        );
+        const removedIds = existingVariants
+          .filter((variant) => !retainedIds.has(variant.id))
+          .map((variant) => variant.id);
+
+        if (removedIds.length > 0) {
+          const { error } = await supabase
             .from("product_variants")
-            .select("*")
-            .eq("product_id", targetProductId);
-
-          for (const fabricName of formData.fabrics) {
-            const fabricData = globalFabrics.find(
-              (f) => f.fabric_name === fabricName
-            );
-            if (!fabricData) continue;
-
-            const sleeveSizes = ["Short Sleeve", "Long Sleeve"];
-            const physicalSizes = ["M", "L", "XL", "XXL"];
-
-            for (const sleeveSize of sleeveSizes) {
-              const variantName = `${fabricName} (${sleeveSize})`;
-              const price =
-                sleeveSize === "Short Sleeve"
-                  ? fabricData.short_sleeve_price
-                  : fabricData.long_sleeve_price;
-
-              for (const pSize of physicalSizes) {
-                const exists = existingVariants?.find(
-                  (v) => v.fabric === variantName && v.size === pSize
-                );
-
-                if (exists) {
-                  await supabase
-                    .from("product_variants")
-                    .update({ variant_price: price })
-                    .eq("id", exists.id);
-                } else {
-                  await supabase.from("product_variants").insert({
-                    product_id: targetProductId,
-                    fabric: variantName,
-                    size: pSize,
-                    sku: `VAR-${Date.now()}-${Math.floor(
-                      Math.random() * 1000
-                    )}-${
-                      sleeveSize === "Short Sleeve" ? "SS" : "LS"
-                    }-${pSize}`,
-                    variant_price: price,
-                    stock: 999,
-                    is_active: true,
-                  });
-                  await new Promise((r) => setTimeout(r, 50));
-                }
-              }
-            }
-          }
+            .delete()
+            .in("id", removedIds);
+          if (error) throw error;
         }
+
+        if (variants.length > 0) {
+          const variantRows = variants.map((variant, index) => ({
+            ...(variant.id ? { id: variant.id } : {}),
+            product_id: targetProductId,
+            size: variant.size.trim() || null,
+            color: variant.color.trim() || null,
+            fabric: null,
+            sku:
+              variant.sku.trim() ||
+              `VAR-${targetProductId.slice(0, 8)}-${Date.now()}-${index + 1}`,
+            variant_price: null,
+            variant_sale_price: null,
+            price_adjustment: 0,
+            stock: parseInt(variant.stock, 10) || 0,
+            is_active: variant.is_active,
+          }));
+          const { error } = await supabase
+            .from("product_variants")
+            .upsert(variantRows, { onConflict: "id" });
+          if (error) throw error;
+        }
+
+        await queryClient.invalidateQueries({
+          queryKey: ["product_variants", targetProductId],
+        });
       }
 
       onOpenChange(false);
       resetForm();
     } catch (error) {
       console.error(error);
+      toast.error(
+        error instanceof Error ? error.message : "Could not save product options.",
+      );
     }
   };
 
@@ -309,7 +383,7 @@ export function ProductFormDialog({
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-14 sm:px-7 sm:pb-6 sm:pt-14">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,0.75fr)]">
+            <div className="grid gap-4 lg:grid-cols-2">
               <div className="space-y-4">
                 <section className="rounded-2xl border border-brand-forest/10 bg-white p-4 sm:p-5">
                   <div className="mb-4">
@@ -632,7 +706,257 @@ export function ProductFormDialog({
                     <option value={3}>3.0 stars</option>
                   </select>
                 </section>
+
+                <section className="rounded-2xl border border-brand-forest/10 bg-white p-4 sm:p-5">
+                  <div className="mb-3">
+                    <h2 className="text-sm font-semibold text-brand-forest">
+                      Homepage sections
+                    </h2>
+                    <p className="mt-1 text-xs text-brand-muted">
+                      Choose which product grids should include this product.
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {HOMEPAGE_PRODUCT_FLAGS.map((item) => (
+                      <label
+                        key={item.key}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-brand-forest/10 px-3 py-2.5"
+                      >
+                        <span>
+                          <span className="block text-xs font-semibold text-brand-forest">
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-brand-muted">
+                            {item.description}
+                          </span>
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={formData[item.key]}
+                          onChange={(event) =>
+                            setFormData({
+                              ...formData,
+                              [item.key]: event.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 shrink-0 accent-brand-forest"
+                          aria-label={item.label}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </section>
               </div>
+
+              <section className="rounded-2xl border border-brand-forest/10 bg-white p-4 sm:p-5 lg:col-span-2">
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-brand-forest">
+                        Sizes &amp; colors
+                      </h2>
+                      <p className="mt-1 text-xs text-brand-muted">
+                        Add size/color combinations here. They all use the main product price.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 rounded-lg"
+                      disabled={variantsQuery.isLoading || variantsQuery.isError}
+                      onClick={() =>
+                        updateVariants((current) => [
+                          ...current,
+                          {
+                            size: "",
+                            color: "",
+                            sku: "",
+                            stock: formData.stock || "0",
+                            is_active: true,
+                          },
+                        ])
+                      }
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Add combination
+                    </Button>
+                  </div>
+
+                  <datalist id="product-size-options">
+                    {SIZE_OPTIONS.map((size) => (
+                      <option key={size} value={size} />
+                    ))}
+                  </datalist>
+                  <datalist id="product-color-options">
+                    {COLOR_OPTIONS.map((color) => (
+                      <option key={color.name} value={color.name} />
+                    ))}
+                  </datalist>
+
+                  {variantsQuery.isLoading ? (
+                    <p className="rounded-xl border border-dashed border-brand-forest/15 bg-brand-cream/40 px-3 py-4 text-center text-xs text-brand-muted">
+                      Loading saved options...
+                    </p>
+                  ) : variantsQuery.isError ? (
+                    <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-4 text-xs text-red-700">
+                      Could not load saved size/color options. Close and reopen the product editor to retry.
+                    </p>
+                  ) : variants.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-brand-forest/15 bg-brand-cream/40 px-3 py-4 text-center text-xs text-brand-muted">
+                      No size/color combinations yet. Add one if customers should choose a size or color.
+                    </p>
+                  ) : (
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {variants.map((variant, index) => (
+                        <div
+                          key={variant.id || `new-option-${index}`}
+                          className="space-y-3 rounded-xl border border-brand-forest/10 bg-brand-cream/25 p-3"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-xs font-semibold text-brand-forest">
+                              {[
+                                variant.size.trim(),
+                                variant.color.trim(),
+                              ]
+                                .filter(Boolean)
+                                .join(" / ") || "New size/color combination"}
+                            </p>
+                            <div className="flex items-center gap-2">
+                              <label className="flex items-center gap-1.5 text-[11px] font-medium text-brand-muted">
+                                <input
+                                  type="checkbox"
+                                  checked={variant.is_active}
+                                  onChange={(event) =>
+                                    updateVariant(index, {
+                                      is_active: event.target.checked,
+                                    })
+                                  }
+                                  className="h-3.5 w-3.5 accent-brand-forest"
+                                />
+                                Available
+                              </label>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Remove ${variant.size || variant.color || "size/color combination"}`}
+                                className="h-8 w-8 text-brand-muted hover:text-destructive"
+                                onClick={() =>
+                                  updateVariants((current) =>
+                                    current.filter(
+                                      (_, variantIndex) => variantIndex !== index,
+                                    ),
+                                  )
+                                }
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-semibold text-brand-forest">
+                                Size (optional)
+                              </label>
+                              <input
+                                list="product-size-options"
+                                value={variant.size}
+                                onChange={(event) =>
+                                  updateVariant(index, {
+                                    size: event.target.value,
+                                  })
+                                }
+                                placeholder="e.g. One size, 1kg, M"
+                                className="input-shop h-10"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-semibold text-brand-forest">
+                                Color (optional)
+                              </label>
+                              <input
+                                list="product-color-options"
+                                value={variant.color}
+                                onChange={(event) =>
+                                  updateVariant(index, {
+                                    color: event.target.value,
+                                  })
+                                }
+                                placeholder="Choose a color or type one"
+                                className="input-shop h-10"
+                              />
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {COLOR_OPTIONS.map((color) => (
+                                  <button
+                                    key={color.name}
+                                    type="button"
+                                    aria-label={`Select ${color.name}`}
+                                    aria-pressed={
+                                      variant.color.toLowerCase() ===
+                                      color.name.toLowerCase()
+                                    }
+                                    title={color.name}
+                                    onClick={() =>
+                                      updateVariant(index, { color: color.name })
+                                    }
+                                    className={`h-6 w-6 rounded-full border shadow-sm ${
+                                      variant.color.toLowerCase() ===
+                                      color.name.toLowerCase()
+                                        ? "border-brand-forest ring-2 ring-brand-gold ring-offset-1"
+                                        : "border-brand-forest/20"
+                                    }`}
+                                    style={{ backgroundColor: color.hex }}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-semibold text-brand-forest">
+                                Stock *
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={variant.stock}
+                                onChange={(event) =>
+                                  updateVariant(index, {
+                                    stock: event.target.value,
+                                  })
+                                }
+                                className="input-shop h-10"
+                                required
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-semibold text-brand-forest">
+                                SKU (optional)
+                              </label>
+                              <input
+                                type="text"
+                                value={variant.sku}
+                                onChange={(event) =>
+                                  updateVariant(index, { sku: event.target.value })
+                                }
+                                placeholder="Generated if empty"
+                                className="input-shop h-10"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {hasLegacyFabricOptions && !variantsQuery.isLoading && (
+                    <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      Old fabric/sleeve options are no longer used and will be removed when you save. Add regular size or color options above if needed.
+                    </p>
+                  )}
+                  <p className="mt-3 text-[11px] leading-relaxed text-brand-muted">
+                    Each card is one size/color combination. Existing combinations load here for editing; there is no 27-option limit. Remove combinations you do not need. Product likes are available to customers automatically.
+                  </p>
+              </section>
             </div>
           </div>
 
@@ -652,7 +976,12 @@ export function ProductFormDialog({
                 </Button>
                 <Button
                   type="submit"
-                  disabled={createProduct.isPending || updateProduct.isPending}
+                  disabled={
+                    createProduct.isPending ||
+                    updateProduct.isPending ||
+                    variantsQuery.isLoading ||
+                    variantsQuery.isError
+                  }
                   className="h-10 rounded-xl bg-brand-gold px-5 font-semibold text-brand-forest shadow-sm hover:bg-brand-gold-light"
                 >
                   {(createProduct.isPending || updateProduct.isPending) && (

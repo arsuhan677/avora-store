@@ -28,6 +28,7 @@ export interface Product {
   created_at: string;
   updated_at: string;
   has_variants?: boolean;
+  variant_sizes?: string[];
 }
 
 export interface Category {
@@ -47,6 +48,7 @@ export interface SliderSlide {
   text: string;
   cta_text: string;
   cta_link: string;
+  slot_number: number;
   sort_order: number;
   is_active: boolean;
   created_at: string;
@@ -64,6 +66,55 @@ export interface Review {
 
 const supabase = createClient();
 
+interface ProductVariantSummary {
+  size: string | null;
+  color: string | null;
+  stock: number;
+  is_active: boolean | null;
+}
+
+type ProductWithVariantSummary = Omit<
+  Product,
+  "is_new" | "is_best_seller" | "is_featured" | "is_offer" | "is_variable"
+> & {
+  is_new: boolean | null;
+  is_best_seller: boolean | null;
+  is_featured: boolean | null;
+  is_offer: boolean | null;
+  is_variable: boolean | null;
+  category?: Category | null;
+  product_variants?: ProductVariantSummary[];
+};
+
+function normalizeProduct(product: ProductWithVariantSummary) {
+  const variants = product.product_variants || [];
+  const selectableVariants = variants.filter(
+    (variant) =>
+      variant.is_active === true &&
+      Boolean(variant.size?.trim() || variant.color?.trim()),
+  );
+  const variantSizes = Array.from(
+    new Set(
+      selectableVariants
+        .filter((variant) => variant.stock > 0)
+        .map((variant) => variant.size?.trim())
+        .filter((size): size is string => Boolean(size)),
+    ),
+  );
+
+  return {
+    ...product,
+    is_new: product.is_new ?? false,
+    is_best_seller: product.is_best_seller ?? false,
+    is_featured: product.is_featured ?? false,
+    is_offer: product.is_offer ?? false,
+    is_variable: product.is_variable ?? false,
+    product_variants: undefined,
+    has_variants: Boolean(product.is_variable && selectableVariants.length > 0),
+    variant_sizes: variantSizes,
+  };
+}
+
 // Products
 export const useProducts = () => {
   return useQuery({
@@ -71,16 +122,11 @@ export const useProducts = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
   });
 };
@@ -143,7 +189,7 @@ export const useFilteredShopProducts = (params: ShopFilterParams) => {
 
       let query = supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)", {
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)", {
           count: "exact",
         });
 
@@ -203,12 +249,7 @@ export const useFilteredShopProducts = (params: ShopFilterParams) => {
       const { data, count, error } = await query;
       if (error) throw error;
 
-      const products = (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      const products = (data || []).map(normalizeProduct);
 
       return {
         products,
@@ -289,18 +330,13 @@ export const useFeaturedProducts = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("is_featured", true)
         .order("created_at", { ascending: false })
         .limit(12);
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -313,17 +349,12 @@ export const useOfferProducts = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("is_offer", true)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
   });
 };
@@ -334,18 +365,13 @@ export const useBestSellers = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("is_best_seller", true)
         .order("created_at", { ascending: false })
         .limit(12);
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -358,18 +384,13 @@ export const useNewArrivals = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("is_new", true)
         .order("created_at", { ascending: false })
         .limit(12);
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -391,17 +412,12 @@ export const useProductsByCategory = (categorySlug: string) => {
 
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("category_id", category.id)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
     enabled: !!categorySlug,
   });
@@ -418,18 +434,13 @@ export const useRelatedProducts = (
 
       const { data, error } = await supabase
         .from("products")
-        .select("*, category:categories(*), product_variants(count)")
+        .select("*, category:categories(*), product_variants(size, color, stock, is_active)")
         .eq("category_id", product.category_id)
         .neq("id", product.id)
         .limit(limit);
 
       if (error) throw error;
-      return (data || []).map((p: any) => ({
-        ...p,
-        product_variants: undefined,
-        has_variants:
-          p.is_variable && (p.product_variants?.[0]?.count || 0) > 0,
-      })) as (Product & { category: Category | null })[];
+      return (data || []).map(normalizeProduct);
     },
     enabled: !!product,
   });
@@ -478,6 +489,7 @@ export const useSliderSlides = (activeOnly = true, initialData?: SliderSlide[]) 
       let query = supabase
         .from("slider_slides")
         .select("*")
+        .order("slot_number")
         .order("sort_order");
       if (activeOnly) {
         query = query.eq("is_active", true);

@@ -67,6 +67,7 @@ export default function AdminSlider() {
     text: "",
     cta_text: "",
     cta_link: "/shop",
+    slot_number: 1,
     sort_order: 0,
     is_active: true,
   });
@@ -79,6 +80,7 @@ export default function AdminSlider() {
       text: slide.text || "",
       cta_text: slide.cta_text || "",
       cta_link: slide.cta_link || "/shop",
+      slot_number: slide.slot_number,
       sort_order: slide.sort_order || 0,
       is_active: slide.is_active,
     });
@@ -127,7 +129,8 @@ export default function AdminSlider() {
       text: "",
       cta_text: "",
       cta_link: "/shop",
-      sort_order: slides.length,
+      slot_number: 1,
+      sort_order: slides.filter((slide) => slide.slot_number === 1).length,
       is_active: true,
     });
   };
@@ -151,7 +154,10 @@ export default function AdminSlider() {
     return (
       <div className="p-8 text-center">
         <p className="text-destructive">
-          Failed to load slides. Check RLS policies.
+          Failed to load slides: {error instanceof Error ? error.message : "Unknown error."}
+        </p>
+        <p className="mt-2 text-sm text-brand-muted">
+          Check the slider database migration and its read permissions.
         </p>
       </div>
     );
@@ -168,7 +174,7 @@ export default function AdminSlider() {
             Hero slider
           </h1>
           <p className="mt-1 text-sm text-brand-muted">
-            Manage homepage images, text, links, and slide visibility.
+            Add images to numbered panels. Each panel rotates its own slides independently.
           </p>
         </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -195,6 +201,35 @@ export default function AdminSlider() {
                 className="flex min-h-0 flex-1 flex-col"
               >
                 <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+                  <section className="rounded-2xl border border-brand-forest/[0.08] bg-brand-cream/35 p-4">
+                    <label
+                      htmlFor="slide-slot-number"
+                      className="text-xs font-semibold text-brand-forest"
+                    >
+                      Image panel
+                    </label>
+                    <select
+                      id="slide-slot-number"
+                      value={formData.slot_number}
+                      onChange={(event) => {
+                        const slotNumber = Number(event.target.value);
+                        setFormData({
+                          ...formData,
+                          slot_number: slotNumber,
+                          sort_order: slides.filter((slide) => slide.slot_number === slotNumber).length,
+                        });
+                      }}
+                      className="input-shop mt-2 h-11"
+                    >
+                      <option value={1}>Panel 1 — Large left image</option>
+                      <option value={2}>Panel 2 — Upper right image</option>
+                      <option value={3}>Panel 3 — Lower right image</option>
+                    </select>
+                    <p className="mt-1.5 text-[10px] text-brand-muted">
+                      Add multiple slides to one panel to rotate images only in that panel.
+                    </p>
+                  </section>
+
                   <section className="rounded-2xl border border-dashed border-brand-forest/15 bg-brand-cream/35 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
@@ -535,7 +570,7 @@ export default function AdminSlider() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-forest/55 via-transparent to-black/20" />
                     <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-brand-forest shadow-sm backdrop-blur">
-                      Slide {slideNumber}
+                      Panel {slide.slot_number} · Slide {slideNumber}
                     </span>
                     <span
                       className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm backdrop-blur ${
@@ -609,7 +644,7 @@ export default function AdminSlider() {
                           {slide.is_active ? "Shown on homepage" : "Hidden from homepage"}
                         </span>
                         <span className="mt-0.5 block text-[10px] text-brand-muted">
-                          Position {slide.sort_order + 1}
+                          Position {slide.sort_order + 1} in panel {slide.slot_number}
                         </span>
                       </label>
                       <Switch

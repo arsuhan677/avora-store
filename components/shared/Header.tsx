@@ -1,9 +1,10 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { Menu } from "lucide-react";
+import { Menu, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,6 +22,7 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { t } = useSiteSettings();
+  const { totalItems } = useCart();
 
   const storeName = storeSettings?.store_name || "Restaurant";
   const storeLogo = storeSettings?.store_logo || "";
@@ -69,6 +71,18 @@ export function Header() {
         <div className="hidden shrink-0 items-center gap-4 lg:flex">
           <Link
             href="/checkout"
+            aria-label={`Shopping cart, ${totalItems} items`}
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-brand-gold"
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {totalItems > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold text-brand-forest">
+                {totalItems > 99 ? "99+" : totalItems}
+              </span>
+            )}
+          </Link>
+          <Link
+            href="/checkout"
             className="flex h-[46px] items-center justify-center bg-brand-gold px-6 text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-forest transition-colors hover:bg-brand-gold-light"
           >
             {t("reservation")}
@@ -76,33 +90,47 @@ export function Header() {
         </div>
 
         <div className="lg:hidden">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Open menu">
-                <Menu className="size-6" strokeWidth={2.5} />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
-              <div className="flex flex-col gap-5 pt-8">
-                <div className="flex flex-col gap-5 px-5">
-                  {NAV_LINKS.map((link) => (
-                    <SheetClose asChild key={link.key}>
-                      <Link href={link.href} className="rounded-lg px-2 py-2 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/5 hover:text-brand-gold">
-                        {t(link.key)}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/checkout"
+              aria-label={`Shopping cart, ${totalItems} items`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-brand-gold"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {totalItems > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold text-brand-forest">
+                  {totalItems > 99 ? "99+" : totalItems}
+                </span>
+              )}
+            </Link>
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Open menu">
+                  <Menu className="size-6" strokeWidth={2.5} />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
+                <div className="flex flex-col gap-5 pt-8">
+                  <div className="flex flex-col gap-5 px-5">
+                    {NAV_LINKS.map((link) => (
+                      <SheetClose asChild key={link.key}>
+                        <Link href={link.href} className="rounded-lg px-2 py-2 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/5 hover:text-brand-gold">
+                          {t(link.key)}
+                        </Link>
+                      </SheetClose>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-col gap-4 border-t border-white/10 pt-5">
+                    <SheetClose asChild>
+                      <Link href="/checkout" className="bg-brand-gold px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-brand-forest hover:bg-brand-gold-light">
+                        {t("reservation")}
                       </Link>
                     </SheetClose>
-                  ))}
+                  </div>
                 </div>
-                <div className="mt-2 flex flex-col gap-4 border-t border-white/10 pt-5">
-                  <SheetClose asChild>
-                    <Link href="/checkout" className="bg-brand-gold px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-brand-forest hover:bg-brand-gold-light">
-                      {t("reservation")}
-                    </Link>
-                  </SheetClose>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

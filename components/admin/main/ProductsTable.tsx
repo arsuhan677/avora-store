@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { LOW_STOCK_THRESHOLD, type Product } from "@/hooks/useShopData";
-import { Edit, Layers, MoreHorizontal, Package, Trash2 } from "lucide-react";
+import { Edit, MoreHorizontal, Package, Trash2 } from "lucide-react";
 import Image from "next/image";
 
 interface ProductsTableProps {
@@ -19,7 +19,6 @@ interface ProductsTableProps {
   onToggleSelect: (id: string) => void;
   onToggleSelectAll: () => void;
   onEdit: (product: Product) => void;
-  onManageVariants: (product: Product) => void;
   onDelete: (id: string) => void;
 }
 
@@ -30,7 +29,6 @@ export function ProductsTable({
   onToggleSelect,
   onToggleSelectAll,
   onEdit,
-  onManageVariants,
   onDelete,
 }: ProductsTableProps) {
   const { formatCurrency } = useSiteSettings();
@@ -234,14 +232,6 @@ export function ProductsTable({
                         <Edit className="mr-2 h-4 w-4" />
                         Edit product
                       </DropdownMenuItem>
-                      {product.is_variable && (
-                        <DropdownMenuItem
-                          onClick={() => onManageVariants(product)}
-                        >
-                          <Layers className="mr-2 h-4 w-4" />
-                          Manage variants
-                        </DropdownMenuItem>
-                      )}
                       <DropdownMenuItem
                         onClick={() => onDelete(product.id)}
                         className="text-destructive"

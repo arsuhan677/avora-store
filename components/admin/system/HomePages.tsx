@@ -363,6 +363,14 @@ export default function AdminHomepage() {
                           </SelectContent>
                         </Select>
                       </div>
+                      {["new_arrivals", "best_sellers"].includes(
+                        section.section_type,
+                      ) && (
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          Choose products in Products by editing a product and
+                          enabling its matching Homepage section.
+                        </p>
+                      )}
 
                     </div>
 

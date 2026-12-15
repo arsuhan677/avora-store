@@ -1181,6 +1181,7 @@ export type Database = {
           id: string;
           image: string;
           is_active: boolean | null;
+          slot_number: number;
           sort_order: number;
           text: string;
           updated_at: string;
@@ -1193,6 +1194,7 @@ export type Database = {
           id?: string;
           image: string;
           is_active?: boolean | null;
+          slot_number?: number;
           sort_order?: number;
           text: string;
           updated_at?: string;
@@ -1205,6 +1207,7 @@ export type Database = {
           id?: string;
           image?: string;
           is_active?: boolean | null;
+          slot_number?: number;
           sort_order?: number;
           text?: string;
           updated_at?: string;

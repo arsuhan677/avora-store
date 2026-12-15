@@ -1,22 +1,15 @@
 "use client";
 import React from "react";
 import dynamic from "next/dynamic";
-// import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
-import { CoffeeFeatureSection } from "@/components/main/home/CoffeeFeatureSection";
-import { CoffeeHighlightsStrip } from "@/components/main/home/CoffeeHighlightsStrip";
-import { CoffeeProductsSection } from "@/components/main/home/CoffeeProductsSection";
+import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
 import { HeroSlider } from "@/components/main/home/HeroSlider";
+import { HomeBenefitsStrip } from "@/components/main/home/HomeBenefitsStrip";
+import { ProductGridSection } from "@/components/main/home/ProductGridSection";
+import { PromoCardsSection } from "@/components/main/home/PromoCardsSection";
 import { RevealSection } from "@/components/main/home/RevealSection";
-import { SaudiCoffeeRitualSection } from "@/components/main/home/SaudiCoffeeRitualSection";
 import { ShopStoryBanner } from "@/components/main/home/ShopStoryBanner";
-import { VisitOurCafeSection } from "@/components/main/home/VisitOurCafeSection";
-import { ProductCard } from "@/components/main/products/ProductCard";
 import { HomepageSection } from "@/hooks/useHomePageTemplates";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { SliderSlide, useNewArrivals } from "@/hooks/useShopData";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { BookingGallerySection } from "./BookingGallerySection";
+import { SliderSlide, useBestSellers, useNewArrivals } from "@/hooks/useShopData";
 
 // const BestSellers = dynamic(() => import("@/components/main/home/BestSellers").then((m) => m.BestSellers));
 const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
@@ -25,49 +18,26 @@ const PromoBanners = dynamic(() => import("@/components/main/home/PromoBanners")
 const PromoOffers = dynamic(() => import("@/components/main/home/PromoOffers").then((m) => m.PromoOffers));
 
 function NewArrivalsSection({ section }: { section: HomepageSection }) {
-  const { data: newArrivals = [] } = useNewArrivals();
-  const { ref, isVisible } = useScrollReveal();
-
-  if (newArrivals.length === 0) return null;
-
+  const { data: newArrivals = [], isLoading } = useNewArrivals();
   return (
-    <section className="section-padding" ref={ref}>
-      <div className="container-shop">
-        <div
-          className={`flex items-center justify-between mb-8 reveal-left ${isVisible ? "reveal-visible" : ""}`}
-        >
-          <div>
-            <h2 className="text-xl md:text-1xl">
-              {section.title || "New Arrivals"}
-            </h2>
-          </div>
-          <Link
-            href="/shop?filter=new"
-            className="flex items-center gap-1.5 text-xs md:text-sm font-semibold text-accent hover:underline"
-          >
-            View All <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
-          {newArrivals.slice(0, 8).map((product, index) => (
-            <div
-              key={product.id}
-              className={`reveal-base stagger-${index + 1} ${isVisible ? "reveal-visible" : ""}`}
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-center mt-8">
-          <Link
-            href="/shop?filter=new"
-            className="w-full sm:w-auto min-w-[180px] text-center py-2.5 px-10 border border-accent text-accent font-semibold rounded-xl text-sm transition-all duration-300 hover:bg-accent hover:text-white"
-          >
-            View All
-          </Link>
-        </div>
-      </div>
-    </section>
+    <ProductGridSection
+      title={section.title || "New Arrivals"}
+      href="/shop?filter=new"
+      products={newArrivals}
+      isLoading={isLoading}
+    />
+  );
+}
+
+function BestSellersSection({ section }: { section: HomepageSection }) {
+  const { data: bestSellers = [], isLoading } = useBestSellers();
+  return (
+    <ProductGridSection
+      title={section.title || "Best Sellers"}
+      href="/shop?filter=bestsellers"
+      products={bestSellers}
+      isLoading={isLoading}
+    />
   );
 }
 
@@ -85,36 +55,17 @@ export function DefaultHomepage({
     hero_slider: () => (
       <>
         <HeroSlider initialSlides={initialSlides} />
-        <RevealSection>
-          <CoffeeHighlightsStrip />
-        </RevealSection>
-        <RevealSection>
-          <CoffeeFeatureSection />
-        </RevealSection>
-        <RevealSection>
-          <SaudiCoffeeRitualSection />
-        </RevealSection>
-        <RevealSection>
-          <CoffeeProductsSection />
-        </RevealSection>
-        <RevealSection>
-          <CustomerReviews />
-        </RevealSection>
-        <RevealSection>
-          <BookingGallerySection />
-        </RevealSection>
-        <RevealSection>
-          <ShopStoryBanner />
-        </RevealSection>
-        <RevealSection>
-          <VisitOurCafeSection />
-        </RevealSection>
+        <HomeBenefitsStrip />
       </>
     ),
-    // featured_categories: () => <FeaturedCategories />,
+    featured_categories: ({ section }) => (
+      <FeaturedCategories title={section.title || "Shop by Category"} />
+    ),
     // featured_products: () => <FeaturedProducts />,
     // best_sellers: () => <BestSellers />,
     // customer_reviews: () => <CustomerReviews />,
+    new_arrivals: NewArrivalsSection,
+    best_sellers: BestSellersSection,
   };
 
   // Only allow specified sections and prevent duplicates
@@ -124,6 +75,7 @@ export function DefaultHomepage({
       "hero_slider",
       "featured_categories",
       "featured_products",
+      "new_arrivals",
       "best_sellers",
       "customer_reviews",
     ];
@@ -131,29 +83,47 @@ export function DefaultHomepage({
     if (seen.has(section.section_type)) return false;
     seen.add(section.section_type);
     return true;
+  }).sort((a, b) => {
+    const priority: Record<string, number> = {
+      hero_slider: 0,
+      featured_categories: 1,
+      new_arrivals: 2,
+      best_sellers: 3,
+    };
+    return (
+      (priority[a.section_type] ?? 4) - (priority[b.section_type] ?? 4) ||
+      a.sort_order - b.sort_order
+    );
   });
+  const hasFeaturedCategories = allowedSections.some(
+    (section) => section.section_type === "featured_categories",
+  );
 
   return (
     <>
       {allowedSections.map((section) => {
-        let content: React.ReactNode = null;
-        if (section.section_type === "new_arrivals") {
-          content = <NewArrivalsSection key={section.id} section={section} />;
-        } else {
-          const Component = SECTION_COMPONENTS[section.section_type];
-          if (Component) {
-            content = <Component key={section.id} section={section} />;
-          }
-        }
+        const Component = SECTION_COMPONENTS[section.section_type];
+        const content = Component ? (
+          <Component key={section.id} section={section} />
+        ) : null;
 
         return (
           <React.Fragment key={section.id}>
-
             {content}
-
           </React.Fragment>
         );
       })}
+      {hasFeaturedCategories && (
+        <>
+          <PromoCardsSection />
+          <RevealSection>
+            <CustomerReviews />
+          </RevealSection>
+          <RevealSection>
+            <ShopStoryBanner />
+          </RevealSection>
+        </>
+      )}
     </>
   );
 }

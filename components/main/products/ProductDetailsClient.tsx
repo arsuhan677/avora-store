@@ -16,7 +16,7 @@ import {
 } from "@/hooks/useProductReviews";
 import { useProduct, useRelatedProducts } from "@/hooks/useShopData";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { ProductVariant, useProductVariants } from "@/hooks/useVariants";
+import { useProductVariants } from "@/hooks/useVariants";
 import { trackAddToCart, trackViewContent } from "@/lib/facebook-pixel";
 import {
   CheckCircle2,
@@ -40,18 +40,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-const DEFAULT_FABRIC_DESCS: Record<string, string> = {
-  "dri-fit": "Lightweight, stretchable & sweat-wicking. Best for playing.",
-  "pin mesh": "Tiny micro-holes for premium cooling & ventilation.",
-  "dot knit": "Textured structure, durable, soft & comfortable for activewear.",
-  "honeycomb": "Unique waffle-knit style, thick, premium & highly durable.",
-};
-
-const getFabricDescription = (name: string) => {
-  const normalized = name.toLowerCase().trim();
-  return DEFAULT_FABRIC_DESCS[normalized] || "Premium quality fabric for comfort & style.";
-};
-
 export default function ProductDetailsClient() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
@@ -66,89 +54,39 @@ export default function ProductDetailsClient() {
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
-    null,
-  );
-  const [sizeQuantities, setSizeQuantities] = useState<Record<string, number>>({});
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedFabric, setSelectedFabric] = useState<string>("Dri-Fit");
   const [activeTab, setActiveTab] = useState<"description" | "additional" | "reviews">("description");
   const isMobile = useIsMobile();
   const { data: storeSettings } = useStoreSettings();
+  const selectableVariants = useMemo(
+    () =>
+      variants.filter(
+        (variant) =>
+          variant.is_active && Boolean(variant.size?.trim() || variant.color?.trim()),
+      ),
+    [variants],
+  );
+  const hasVariants = selectableVariants.length > 0 && Boolean(product?.is_variable);
+  const selectedVariant = useMemo(() => {
+    if (!hasVariants || (!selectedSize && !selectedColor)) return null;
 
-  const fabricOptions = useMemo(() => {
-    if (variants.length === 0) return [];
-    const fabrics = [
-      ...new Set(
-        variants
-          .filter((v) => v.fabric && v.is_active)
-          .map((v) => {
-            const match = v.fabric!.match(/^(.*?)\s*\((Short Sleeve|Long Sleeve)\)$/);
-            return match ? match[1].trim() : v.fabric!.trim();
-          })
-          .filter(Boolean)
-      )
-    ];
-
-    return fabrics.map((name: string, idx: number) => ({
-      id: `fabric-${idx}`,
-      name: name,
-      desc: getFabricDescription(name),
-    }));
-  }, [variants]);
-
-  useEffect(() => {
-    if (fabricOptions.length > 0) {
-      const fabricNames = fabricOptions.map((f) => f.name);
-      const baseSelectedFabric = selectedFabric ? (selectedFabric.match(/^(.*?)\s*\((Short Sleeve|Long Sleeve)\)$/)?.[1]?.trim() || selectedFabric.trim()) : "";
-      
-      if (!selectedFabric || !fabricNames.includes(baseSelectedFabric)) {
-        setSelectedFabric(fabricOptions[0].name);
-      }
-    } else {
-      setSelectedFabric("");
-    }
-  }, [fabricOptions, selectedFabric]);
-
-  useEffect(() => {
-    if (variants.length > 0) {
-      const normFabric = selectedFabric ? selectedFabric.toLowerCase().trim() : "";
-      const normColor = selectedColor ? selectedColor.toLowerCase().trim() : "";
-      const activeSize = Object.keys(sizeQuantities).find(s => sizeQuantities[s] > 0) || null;
-
-      const match =
-        variants.find((v) => {
-          const fabricMatch = v.fabric && v.fabric.toLowerCase().trim() === normFabric;
-          const sizeMatch = activeSize ? v.size === activeSize : !v.size;
-          const colors = v.color ? v.color.split(",").map((c) => c.trim().toLowerCase()) : [];
-          const colorMatch = normColor ? colors.includes(normColor) : !v.color;
-          return fabricMatch && sizeMatch && colorMatch && v.is_active;
-        }) ||
-        variants.find((v) => {
-          const fabricMatch = v.fabric && v.fabric.toLowerCase().trim() === normFabric;
-          const sizeMatch = activeSize ? v.size === activeSize : !v.size;
-          return fabricMatch && sizeMatch && v.is_active;
-        }) ||
-        variants.find((v) => {
-          const fabricMatch = v.fabric && v.fabric.toLowerCase().trim() === normFabric;
-          return fabricMatch && v.is_active;
-        }) ||
-        variants.find((v) => {
-          const sizeMatch = activeSize ? v.size === activeSize : !v.size;
-          const colors = v.color ? v.color.split(",").map((c) => c.trim().toLowerCase()) : [];
-          const colorMatch = normColor ? colors.includes(normColor) : !v.color;
-          return sizeMatch && colorMatch && v.is_active;
-        }) ||
-        variants.find((v) => {
-          const sizeMatch = activeSize ? v.size === activeSize : !v.size;
-          return sizeMatch && v.is_active;
-        });
-
-      if (match && match.id !== selectedVariant?.id) {
-        setSelectedVariant(match);
-      }
-    }
-  }, [selectedFabric, sizeQuantities, selectedColor, variants, selectedVariant?.id]);
+    return (
+      selectableVariants.find((variant) => {
+        const colors =
+          variant.color
+            ?.split(",")
+            .map((color) => color.trim().toLowerCase()) || [];
+        return (
+          variant.is_active &&
+          (selectedSize ? variant.size === selectedSize : !variant.size) &&
+          (selectedColor
+            ? colors.includes(selectedColor.toLowerCase())
+            : !variant.color)
+        );
+      }) || null
+    );
+  }, [hasVariants, selectableVariants, selectedColor, selectedSize]);
 
   const whatsappEnabled =
     storeSettings?.whatsapp_order_enabled === "true" &&
@@ -169,46 +107,14 @@ export default function ProductDetailsClient() {
     if (productName) document.title = `${productName} | Suyeb Online Sports`;
   }, [productName]);
 
-  useEffect(() => {
-    if (variants.length > 0 && !selectedVariant) {
-      const availableVariant = variants.find((v) => v.is_active && v.stock > 0) || variants[0];
-      if (availableVariant) {
-        setSelectedVariant(availableVariant);
-        if (availableVariant.size && Object.keys(sizeQuantities).length === 0) {
-          setSizeQuantities({ [availableVariant.size]: 1 });
-        }
-        if (availableVariant.color && !selectedColor) {
-          const colors = availableVariant.color.split(",").map((c) => c.trim()).filter(Boolean);
-          if (colors.length > 0) setSelectedColor(colors[0]);
-        }
-        if (availableVariant.fabric && !selectedFabric) setSelectedFabric(availableVariant.fabric);
-      }
-    }
-  }, [variants, selectedVariant, sizeQuantities, selectedColor, selectedFabric]);
+  const effectivePrice = useMemo(
+    () => product?.sale_price || product?.price || 0,
+    [product],
+  );
 
-  const selectedFabricVariant = useMemo(() => {
-    if (!selectedFabric || variants.length === 0) return null;
-    const normFabric = selectedFabric.toLowerCase().trim();
-    return variants.find(
-      (v) => v.fabric && v.fabric.toLowerCase().trim() === normFabric && v.is_active
-    ) || null;
-  }, [selectedFabric, variants]);
-
-  const effectivePrice = useMemo(() => {
-    const activeVar = selectedFabricVariant || selectedVariant;
-    if (activeVar) {
-      if (activeVar.variant_sale_price != null) {
-        return activeVar.variant_sale_price;
-      }
-      if (activeVar.variant_price != null) {
-        return activeVar.variant_price;
-      }
-    }
-    return product?.sale_price || product?.price || 0;
-  }, [product, selectedVariant, selectedFabricVariant]);
-
-  const effectiveStock = selectedVariant?.stock ?? product?.stock ?? 0;
-  const hasVariants = variants.length > 0 && (product as any)?.is_variable;
+  const effectiveStock = hasVariants
+    ? selectedVariant?.stock ?? product?.stock ?? 0
+    : product?.stock ?? 0;
 
   const { getProductRating } = useProductRatingStats();
   const { data: hideStockMap = {} } = useHideStockMap();
@@ -275,179 +181,100 @@ export default function ProductDetailsClient() {
     : 0;
 
   const handleAddToCart = async () => {
-    const activeSizes = Object.keys(sizeQuantities).filter(s => sizeQuantities[s] > 0);
-    const hasSizes = variants.some(v => v.size);
-
     if (hasVariants && !selectedVariant) {
       toast.error(t("product.selectVariant"));
-      return;
-    }
-
-    if (hasSizes && activeSizes.length === 0) {
-      toast.error(t("product.selectSizeQuantity"));
       return;
     }
 
     setIsAddingToCart(true);
     await new Promise((resolve) => setTimeout(resolve, 300));
 
-    const fabricSuffix = selectedFabric ? `-${selectedFabric}` : "";
-    let totalAdded = 0;
+    const variantOptions = [
+      selectedVariant?.size,
+      selectedColor || selectedVariant?.color,
+    ].filter(Boolean);
+    const unitPrice = product.price;
+    const salePrice = product.sale_price || undefined;
 
-    const addToCartLogic = (size: string | undefined, qty: number) => {
-      const specificVariant = hasSizes && size ? variants.find(v =>
-        v.size === size &&
-        (!selectedColor || v.color?.includes(selectedColor)) &&
-        (!selectedFabric || v.fabric === selectedFabric)
-      ) || selectedVariant : selectedVariant;
+    addItem({
+      id: selectedVariant
+        ? `${product.id}-${selectedVariant.id}`
+        : product.id,
+      productId: product.id,
+      slug: product.slug,
+      name: variantOptions.length
+        ? `${productName} (${variantOptions.join(" / ")})`
+        : productName,
+      price: unitPrice,
+      salePrice,
+      image: product.images[0] || "/placeholder.svg",
+      quantity,
+      stock: selectedVariant?.stock ?? effectiveStock,
+      variantId: selectedVariant?.id,
+      variantInfo: {
+        size: selectedVariant?.size,
+        color: selectedColor || selectedVariant?.color,
+      },
+    });
 
-      const cartItemId = specificVariant
-        ? `${product.id}-${specificVariant.id}${fabricSuffix}`
-        : `${product.id}${fabricSuffix}`;
-
-      const variantSpecs = [
-        size || specificVariant?.size,
-        selectedColor || specificVariant?.color,
-        selectedFabric
-      ].filter(Boolean);
-
-      const activeVarForPrice = specificVariant || selectedVariant;
-
-      addItem({
-        id: cartItemId,
-        productId: product.id,
-        slug: product.slug,
-        name: variantSpecs.length > 0
-          ? `${productName} (${variantSpecs.join(" / ")})`
-          : productName,
-        price:
-          activeVarForPrice?.variant_price != null
-            ? activeVarForPrice.variant_price
-            : product.price,
-        salePrice:
-          activeVarForPrice?.variant_sale_price != null
-            ? activeVarForPrice.variant_sale_price
-            : activeVarForPrice?.variant_price != null
-              ? undefined
-              : product.sale_price || undefined,
-        image: product.images[0] || "/placeholder.svg",
-        quantity: qty,
-        stock: activeVarForPrice?.stock || effectiveStock,
-        variantId: activeVarForPrice?.id || undefined,
-        variantInfo: {
-          size: size || specificVariant?.size || undefined,
-          color: selectedColor || specificVariant?.color || undefined,
-          fabric: selectedFabric || undefined,
-        },
-      });
-
-      trackAddToCart({
-        contentId: product.id,
-        contentName: product.name,
-        value: (activeVarForPrice?.variant_sale_price ?? activeVarForPrice?.variant_price ?? effectivePrice) * qty,
-        currency: settings.currency_code,
-        quantity: qty,
-      });
-
-      totalAdded += qty;
-    };
-
-    if (hasSizes && activeSizes.length > 0) {
-      activeSizes.forEach(size => {
-        addToCartLogic(size, sizeQuantities[size]);
-      });
-    } else {
-      addToCartLogic(undefined, quantity);
-    }
+    trackAddToCart({
+      contentId: product.id,
+      contentName: product.name,
+      value: (salePrice ?? unitPrice) * quantity,
+      currency: settings.currency_code,
+      quantity,
+    });
 
     toast.success(t("product.addedToCart") || "Product added to cart", {
-      description: `${totalAdded}x ${productName}`,
+      description: `${quantity}x ${productName}`,
     });
 
     setIsAddingToCart(false);
   };
 
   const handleBuyNow = async () => {
-    const activeSizes = Object.keys(sizeQuantities).filter(s => sizeQuantities[s] > 0);
-    const hasSizes = variants.some(v => v.size);
-
     if (hasVariants && !selectedVariant) {
       toast.error(t("product.selectVariant"));
       return;
     }
 
-    if (hasSizes && activeSizes.length === 0) {
-      toast.error(t("product.selectSizeQuantity"));
-      return;
-    }
-
     setIsBuyingNow(true);
 
-    const fabricSuffix = selectedFabric ? `-${selectedFabric}` : "";
+    const variantOptions = [
+      selectedVariant?.size,
+      selectedColor || selectedVariant?.color,
+    ].filter(Boolean);
+    const unitPrice = product.price;
+    const salePrice = product.sale_price || undefined;
 
-    const addToCartLogic = (size: string | undefined, qty: number) => {
-      const specificVariant = hasSizes && size ? variants.find(v =>
-        v.size === size &&
-        (!selectedColor || v.color?.includes(selectedColor)) &&
-        (!selectedFabric || v.fabric === selectedFabric)
-      ) || selectedVariant : selectedVariant;
+    addItem({
+      id: selectedVariant
+        ? `${product.id}-${selectedVariant.id}`
+        : product.id,
+      productId: product.id,
+      slug: product.slug,
+      name: variantOptions.length
+        ? `${productName} (${variantOptions.join(" / ")})`
+        : productName,
+      price: unitPrice,
+      salePrice,
+      image: product.images[0] || "/placeholder.svg",
+      quantity,
+      stock: selectedVariant?.stock ?? effectiveStock,
+      variantId: selectedVariant?.id,
+      variantInfo: {
+        size: selectedVariant?.size,
+        color: selectedColor || selectedVariant?.color,
+      },
+    });
 
-      const cartItemId = specificVariant
-        ? `${product.id}-${specificVariant.id}${fabricSuffix}`
-        : `${product.id}${fabricSuffix}`;
-
-      const variantSpecs = [
-        size || specificVariant?.size,
-        selectedColor || specificVariant?.color,
-        selectedFabric
-      ].filter(Boolean);
-
-      const activeVarForPrice = specificVariant || selectedVariant;
-
-      addItem({
-        id: cartItemId,
-        productId: product.id,
-        slug: product.slug,
-        name: variantSpecs.length > 0
-          ? `${productName} (${variantSpecs.join(" / ")})`
-          : productName,
-        price:
-          activeVarForPrice?.variant_price != null
-            ? activeVarForPrice.variant_price
-            : product.price,
-        salePrice:
-          activeVarForPrice?.variant_sale_price != null
-            ? activeVarForPrice.variant_sale_price
-            : activeVarForPrice?.variant_price != null
-              ? undefined
-              : product.sale_price || undefined,
-        image: product.images[0] || "/placeholder.svg",
-        quantity: qty,
-        stock: activeVarForPrice?.stock || effectiveStock,
-        variantId: activeVarForPrice?.id || undefined,
-        variantInfo: {
-          size: size || specificVariant?.size || undefined,
-          color: selectedColor || specificVariant?.color || undefined,
-          fabric: selectedFabric || undefined,
-        },
-      });
-
-      trackAddToCart({
-        contentId: product.id,
-        contentName: product.name,
-        value: (activeVarForPrice?.variant_sale_price ?? activeVarForPrice?.variant_price ?? effectivePrice) * qty,
-        currency: settings.currency_code,
-        quantity: qty,
-      });
-    };
-
-    if (hasSizes && activeSizes.length > 0) {
-      activeSizes.forEach(size => {
-        addToCartLogic(size, sizeQuantities[size]);
-      });
-    } else {
-      addToCartLogic(undefined, quantity);
-    }
+    trackAddToCart({
+      contentId: product.id,
+      contentName: product.name,
+      value: (salePrice ?? unitPrice) * quantity,
+      currency: settings.currency_code,
+      quantity,
+    });
 
     router.push("/checkout?mode=buynow");
   };
@@ -611,27 +438,7 @@ export default function ProductDetailsClient() {
 
             <div className="bg-card border border-border/80 rounded-2xl p-5 space-y-3 shadow-xs">
               <div className="flex flex-wrap items-baseline gap-3">
-                {selectedVariant?.variant_price != null ? (
-                  selectedVariant.variant_sale_price != null &&
-                    selectedVariant.variant_sale_price <
-                    selectedVariant.variant_price ? (
-                    <>
-                      <span className="text-3xl md:text-4xl font-black text-foreground">
-                        {formatCurrency(selectedVariant.variant_sale_price)}
-                      </span>
-                      <span className="text-lg text-muted-foreground/70 line-through font-semibold">
-                        {formatCurrency(selectedVariant.variant_price)}
-                      </span>
-                      <span className="bg-destructive/10 text-destructive border border-destructive/20 px-2.5 py-1 text-xs font-extrabold rounded-lg">
-                        {t("common.save")} {formatCurrency(selectedVariant.variant_price - selectedVariant.variant_sale_price)}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-3xl md:text-4xl font-black text-foreground">
-                      {formatCurrency(selectedVariant.variant_price)}
-                    </span>
-                  )
-                ) : hasDiscount ? (
+                {hasDiscount ? (
                   <>
                     <span className="text-3xl md:text-4xl font-black text-foreground">
                       {formatCurrency(product.sale_price!)}
@@ -682,35 +489,17 @@ export default function ProductDetailsClient() {
             {hasVariants && (
               <div className="bg-card border border-border/50 rounded-2xl p-4.5 shadow-2xs">
                 <VariantSelector
-                  variants={variants.filter((v) => v.is_active)}
-                  selectedVariant={selectedVariant}
-                  onSelect={setSelectedVariant}
-                  sizeQuantities={sizeQuantities}
-                  onSizeQuantityChange={(size, qty) => {
-                    setSizeQuantities(prev => ({ ...prev, [size]: qty }));
-                  }}
+                  variants={selectableVariants}
+                  selectedSize={selectedSize}
+                  onSizeSelect={setSelectedSize}
                   selectedColor={selectedColor}
                   onColorSelect={setSelectedColor}
-                  fabricOptions={fabricOptions}
-                  selectedFabric={selectedFabric}
-                  onFabricSelect={(fabric) => {
-                    setSelectedFabric(fabric);
-                    const validColorsForFabric = new Set(
-                      variants
-                        .filter(v => v.fabric === fabric)
-                        .flatMap(v => v.color?.split(",").map(c => c.trim()) || [])
-                    );
-                    if (selectedColor && !validColorsForFabric.has(selectedColor)) {
-                      setSelectedColor(null);
-                    }
-                  }}
                 />
               </div>
             )}
 
             <div className="space-y-4 pt-2">
-              {!variants.some(v => v.size) && (
-                <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4">
                   <span className="text-xs font-bold text-foreground uppercase tracking-wider">{t("product.quantityShort")}</span>
                   <div className="inline-flex items-center border border-border/80 rounded-xl overflow-hidden bg-card">
                     <Button
@@ -737,8 +526,7 @@ export default function ProductDetailsClient() {
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
-                </div>
-              )}
+              </div>
 
               <div className="hidden md:flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-3">

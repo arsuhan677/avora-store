@@ -48,8 +48,8 @@ export function PrintModal({
     )
       .map((stylesheet) => `<link rel="stylesheet" href="${stylesheet.href}">`)
       .join("\n");
-    const poppinsFont = getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-poppins")
+    const dmSansFont = getComputedStyle(document.documentElement)
+      .getPropertyValue("--font-dm-sans")
       .trim();
 
     const styles = `
@@ -60,10 +60,10 @@ export function PrintModal({
           box-sizing: border-box;
         }
         :root {
-          --font-poppins: ${poppinsFont};
+          --font-dm-sans: ${dmSansFont};
         }
         body {
-          font-family: var(--font-poppins), sans-serif;
+          font-family: var(--font-dm-sans), sans-serif;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }

@@ -9,9 +9,9 @@ import {
   useTemplateSections,
   useUpdateSection,
 } from "@/hooks/useHomePageTemplates";
-import { GalleryImageItem } from "@/components/main/home/BookingGallerySection";
+import type { PromoCardItem } from "@/components/main/home/PromoCardsSection";
 import { ShopStoryBannerData } from "@/components/main/home/ShopStoryBanner";
-import { ArrowDown, ArrowUp, Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -20,20 +20,24 @@ export default function PromoBannersSettings() {
   const { data: sections = [], isLoading: sectionsLoading } = useTemplateSections(activeTemplate?.id);
   const updateSection = useUpdateSection();
 
-  const [bookingGallery, setBookingGallery] = useState<GalleryImageItem[]>([]);
   const [storyBanner, setStoryBanner] = useState<ShopStoryBannerData>({
     image: "",
     title: "AWARD WINNING",
     description: "",
     is_active: true,
   });
+  const [promoCards, setPromoCards] = useState<PromoCardItem[]>([]);
 
   const featuredProductsSection = sections.find((s) => s.section_type === "featured_products");
 
   useEffect(() => {
     if (featuredProductsSection) {
       const settings = featuredProductsSection.settings_json || {};
-      setBookingGallery(Array.isArray(settings.booking_gallery) ? settings.booking_gallery : []);
+      setPromoCards(
+        Array.isArray(settings.promo_cards)
+          ? settings.promo_cards.slice(0, 3)
+          : [],
+      );
       if (settings.shop_story_banner) {
         setStoryBanner({
           image: settings.shop_story_banner.image || "",
@@ -54,7 +58,7 @@ export default function PromoBannersSettings() {
     try {
       const updatedSettings = {
         ...(featuredProductsSection.settings_json || {}),
-        booking_gallery: bookingGallery.map((item, idx) => ({ ...item, sort_order: idx })),
+        promo_cards: promoCards,
         shop_story_banner: storyBanner,
       };
 
@@ -94,7 +98,7 @@ export default function PromoBannersSettings() {
         <div>
           <h1 className="text-2xl font-bold">Homepage Visuals</h1>
           <p className="text-muted-foreground mt-1">
-            Manage the homepage booking gallery and story banner.
+            Manage promotional cards and the story banner displayed on the Coffee Menu page.
           </p>
         </div>
         <Button onClick={handleSave} disabled={updateSection.isPending} className="gap-2 cursor-pointer">
@@ -103,135 +107,157 @@ export default function PromoBannersSettings() {
         </Button>
       </div>
 
-      {/* Booking CTA Gallery (5 Images) */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-lg">Booking CTA Gallery</CardTitle>
+            <CardTitle className="text-lg">Homepage Promotional Cards</CardTitle>
             <CardDescription>
-              Manage the horizontal gallery images displayed below the &ldquo;Book Your Table Today&rdquo; section on the homepage.
+              Add up to three image cards displayed above Customer Reviews.
             </CardDescription>
           </div>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            disabled={promoCards.length >= 3}
             onClick={() =>
-              setBookingGallery((prev) => [
-                ...prev,
+              setPromoCards((current) => [
+                ...current,
                 {
-                  id: `gallery-${Date.now()}`,
+                  id: `promo-${Date.now()}`,
                   image: "",
-                  alt: `Coffee shop gallery ${prev.length + 1}`,
+                  title: "",
+                  description: "",
+                  href: "/shop",
                   is_active: true,
-                  sort_order: prev.length,
                 },
               ])
             }
           >
-            <Plus className="h-4 w-4 mr-1.5" />
-            Add Image ({bookingGallery.length})
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add card
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          {bookingGallery.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">
-              No gallery images configured yet. Click &ldquo;Add Image&rdquo; to upload up to 5 images.
+          {promoCards.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">
+              No promotional cards yet. Add up to three cards for the homepage.
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {bookingGallery.map((item, index) => (
+            <div className="grid gap-4 lg:grid-cols-3">
+              {promoCards.map((card, index) => (
                 <div
-                  key={item.id}
-                  className="rounded-xl border p-4 space-y-3 bg-muted/20"
+                  key={card.id}
+                  className="space-y-3 rounded-xl border bg-muted/20 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-muted-foreground">
-                      Image #{index + 1}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        disabled={index === 0}
-                        onClick={() => {
-                          setBookingGallery((prev) => {
-                            const next = [...prev];
-                            [next[index - 1], next[index]] = [next[index], next[index - 1]];
-                            return next;
-                          });
-                        }}
-                        aria-label="Move up"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        disabled={index === bookingGallery.length - 1}
-                        onClick={() => {
-                          setBookingGallery((prev) => {
-                            const next = [...prev];
-                            [next[index], next[index + 1]] = [next[index + 1], next[index]];
-                            return next;
-                          });
-                        }}
-                        aria-label="Move down"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
-                        onClick={() =>
-                          setBookingGallery((prev) => prev.filter((_, i) => i !== index))
-                        }
-                        aria-label="Delete image"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
+                    <p className="text-sm font-semibold">Card {index + 1}</p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete promotional card ${index + 1}`}
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      onClick={() =>
+                        setPromoCards((current) =>
+                          current.filter((item) => item.id !== card.id),
+                        )
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
 
-                  <ImageUpload
-                    value={item.image}
-                    onChange={(url) =>
-                      setBookingGallery((prev) =>
-                        prev.map((g, i) => (i === index ? { ...g, image: url } : g))
-                      )
-                    }
-                  />
+                  <div>
+                    <label className="mb-2 block text-xs font-semibold text-muted-foreground">
+                      Card image
+                    </label>
+                    <ImageUpload
+                      folder="homepage-promos"
+                      value={card.image}
+                      onChange={(image) =>
+                        setPromoCards((current) =>
+                          current.map((item) =>
+                            item.id === card.id ? { ...item, image } : item,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
 
-                  <Input
-                    value={item.alt || ""}
-                    onChange={(e) =>
-                      setBookingGallery((prev) =>
-                        prev.map((g, i) => (i === index ? { ...g, alt: e.target.value } : g))
-                      )
-                    }
-                    placeholder="Image description (alt text)"
-                  />
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+                      Title
+                    </label>
+                    <Input
+                      value={card.title}
+                      onChange={(event) =>
+                        setPromoCards((current) =>
+                          current.map((item) =>
+                            item.id === card.id
+                              ? { ...item, title: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder="e.g. New Collection"
+                    />
+                  </div>
 
-                  <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+                      Short description
+                    </label>
+                    <Input
+                      value={card.description}
+                      onChange={(event) =>
+                        setPromoCards((current) =>
+                          current.map((item) =>
+                            item.id === card.id
+                              ? { ...item, description: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder="Optional supporting text"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-muted-foreground">
+                      Link
+                    </label>
+                    <Input
+                      value={card.href}
+                      onChange={(event) =>
+                        setPromoCards((current) =>
+                          current.map((item) =>
+                            item.id === card.id
+                              ? { ...item, href: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      placeholder="/shop or https://..."
+                    />
+                  </div>
+
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
                     <input
                       type="checkbox"
-                      checked={item.is_active !== false}
-                      onChange={(e) =>
-                        setBookingGallery((prev) =>
-                          prev.map((g, i) =>
-                            i === index ? { ...g, is_active: e.target.checked } : g
-                          )
+                      checked={card.is_active !== false}
+                      onChange={(event) =>
+                        setPromoCards((current) =>
+                          current.map((item) =>
+                            item.id === card.id
+                              ? { ...item, is_active: event.target.checked }
+                              : item,
+                          ),
                         )
                       }
                       className="rounded border-gray-300"
                     />
-                    Active (visible on homepage)
+                    Active on homepage
                   </label>
                 </div>
               ))}
@@ -245,7 +271,7 @@ export default function PromoBannersSettings() {
         <CardHeader>
           <CardTitle className="text-lg">Shop Story / Background Banner</CardTitle>
           <CardDescription>
-            Full-width background image banner displayed above the Footer on the homepage.
+            Full-width background image banner displayed on the Coffee Menu page.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -306,7 +332,7 @@ export default function PromoBannersSettings() {
                   }
                   className="rounded border-gray-300"
                 />
-                Active (visible on homepage)
+                Active (visible on Coffee Menu)
               </label>
             </div>
           </div>
