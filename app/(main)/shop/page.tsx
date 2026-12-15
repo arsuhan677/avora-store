@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import ShopPage from "@/components/main/Shop";
 
 export default function Page() {
-  return <ShopPage />;
+  return (
+    <Suspense>
+      <ShopPage />
+    </Suspense>
+  );
 }
