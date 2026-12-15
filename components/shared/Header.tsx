@@ -12,7 +12,7 @@ import { useState } from "react";
 
 const NAV_LINKS = [
   { key: "home", href: "/" },
-  { key: "menu", href: "/menu" },
+  { key: "shop", href: "/shop" },
   { key: "story", href: "/about" },
   { key: "contact", href: "/contact" },
 ];
@@ -52,7 +52,9 @@ export function Header() {
 
         <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex xl:gap-12">
           {NAV_LINKS.map((link) => {
-            const active = pathname === link.href;
+            const active =
+              pathname === link.href ||
+              (link.key === "shop" && pathname === "/shop");
             return (
               <Link
                 key={link.key}

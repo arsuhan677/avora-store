@@ -238,10 +238,13 @@ export default function CoffeeMenuPage() {
       </div>
 
       <section id="menu-list" className="mx-auto max-w-7xl scroll-mt-36 px-4 pt-5 sm:px-6 md:pt-7 lg:px-8">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 rounded-2xl border border-brand-forest/10 bg-white/85 p-3 shadow-[0_8px_24px_rgba(16,44,36,0.045)] backdrop-blur-sm sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-between gap-3 sm:justify-start">
             <p className="inline-flex items-center gap-2 text-xs font-semibold text-brand-forest sm:text-sm">
-              <Coffee className="h-4 w-4 text-brand-gold-dark" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-cream text-brand-gold-dark">
+                <Coffee className="h-4 w-4" />
+              </span>
               {totalCount}{" "}
               {t(totalCount === 1 ? "coffee.products.item" : "coffee.products.items")}
             </p>
@@ -289,6 +292,7 @@ export default function CoffeeMenuPage() {
               <ChevronDown className="pointer-events-none h-3.5 w-3.5 shrink-0 text-brand-muted/70" />
             </label>
           </div>
+        </div>
         </div>
 
         {/* Menu Cards Grid */}

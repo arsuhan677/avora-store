@@ -123,6 +123,10 @@ export default function ProductDetailsClient() {
     () => product?.sale_price || product?.price || 0,
     [product],
   );
+  const whatsappOrderUrl =
+    whatsappEnabled && product && storeSettings
+      ? `https://wa.me/${storeSettings.whatsapp_number.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi, I want to order:\n\n*${product.name}*\nPrice: ${formatCurrency(effectivePrice)}\nQuantity: ${quantity}${selectedVariant ? `\nVariant: ${[selectedVariant.size, selectedVariant.color].filter(Boolean).join(" / ")}` : ""}\n\nPlease confirm my order.`)}`
+      : null;
 
   const effectiveStock = hasVariants
     ? selectedVariant?.stock ?? product?.stock ?? 0
@@ -588,6 +592,18 @@ export default function ProductDetailsClient() {
                   </div>
               </div>
 
+              {whatsappOrderUrl && (
+                <a
+                  href={whatsappOrderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-white transition-colors hover:bg-[#1fb855] md:hidden"
+                >
+                  <MessageCircle className="h-5 w-5 fill-white" />
+                  <span>{t("product.orderViaWhatsApp")}</span>
+                </a>
+              )}
+
               <div className="hidden md:flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-3">
                   <Button
@@ -628,9 +644,9 @@ export default function ProductDetailsClient() {
                   </Button>
                 </div>
 
-                {whatsappEnabled && (
+                {whatsappOrderUrl && (
                   <a
-                    href={`https://wa.me/${storeSettings!.whatsapp_number.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi, I want to order:\n\n*${product.name}*\nPrice: ${formatCurrency(effectivePrice)}\nQuantity: ${quantity}${selectedVariant ? `\nVariant: ${[selectedVariant.size, selectedVariant.color].filter(Boolean).join(" / ")}` : ""}\n\nPlease confirm my order.`)}`}
+                    href={whatsappOrderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2.5 w-full py-3.5 px-6 bg-[#25D366] hover:bg-[#1fb855] text-white rounded-xl font-bold text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
@@ -817,49 +833,51 @@ export default function ProductDetailsClient() {
 
       {isMobile && product && (
         <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/80 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden shadow-lg">
-          <div className="flex items-center gap-2 max-w-md mx-auto">
-            <Link
-              href="/shop"
-              className="h-12 w-12 shrink-0 flex items-center justify-center bg-secondary/80 text-foreground hover:bg-secondary rounded-xl border border-border/80 transition-colors"
-              aria-label={t("product.goToShop")}
-            >
-              <Store className="h-5 w-5" />
-            </Link>
+          <div className="mx-auto flex max-w-md flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Link
+                href="/shop"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-secondary/80 text-foreground transition-colors hover:bg-secondary"
+                aria-label={t("product.goToShop")}
+              >
+                <Store className="h-5 w-5" />
+              </Link>
 
-            <Button
-              variant="outline"
-              className="flex-1 h-12 text-xs font-bold rounded-xl border-border/90 gap-1.5"
-              onClick={handleAddToCart}
-              disabled={
-                isAddingToCart ||
-                isOutOfStock ||
-                (hasVariants && !selectedVariant)
-              }
-            >
-              {isAddingToCart ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ShoppingBag className="h-4 w-4 text-accent" />
-              )}
-              <span>{isOutOfStock ? t("product.stockOut") : t("product.addToCart")}</span>
-            </Button>
+              <Button
+                variant="outline"
+                className="h-12 flex-1 gap-1.5 rounded-xl border-border/90 text-xs font-bold"
+                onClick={handleAddToCart}
+                disabled={
+                  isAddingToCart ||
+                  isOutOfStock ||
+                  (hasVariants && !selectedVariant)
+                }
+              >
+                {isAddingToCart ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ShoppingBag className="h-4 w-4 text-accent" />
+                )}
+                <span>{isOutOfStock ? t("product.stockOut") : t("product.addToCart")}</span>
+              </Button>
 
-            <Button
-              className="btn-accent flex-1 h-12 text-xs font-extrabold rounded-xl shadow-md gap-1.5"
-              onClick={handleBuyNow}
-              disabled={
-                isBuyingNow ||
-                isOutOfStock ||
-                (hasVariants && !selectedVariant)
-              }
-            >
-              {isBuyingNow ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Zap className="h-4 w-4" />
-              )}
-              <span>{isOutOfStock ? t("product.stockOut") : t("product.orderNow")}</span>
-            </Button>
+              <Button
+                className="btn-accent h-12 flex-1 gap-1.5 rounded-xl text-xs font-extrabold shadow-md"
+                onClick={handleBuyNow}
+                disabled={
+                  isBuyingNow ||
+                  isOutOfStock ||
+                  (hasVariants && !selectedVariant)
+                }
+              >
+                {isBuyingNow ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Zap className="h-4 w-4" />
+                )}
+                <span>{isOutOfStock ? t("product.stockOut") : t("product.orderNow")}</span>
+              </Button>
+            </div>
           </div>
         </div>
       )}

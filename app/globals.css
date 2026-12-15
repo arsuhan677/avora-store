@@ -7,9 +7,9 @@
 /* Modern eCommerce Design System - Warm Minimal Aesthetic */
 
 @theme {
-  --color-brand-forest: #102c24;
-  --color-brand-forest-deep: #081b17;
-  --color-brand-forest-soft: #1b4437;
+  --color-brand-forest: hsl(var(--primary));
+  --color-brand-forest-deep: hsl(var(--primary));
+  --color-brand-forest-soft: hsl(var(--primary) / 0.88);
   --color-brand-gold: #dfbd78;
   --color-brand-gold-light: #f0dca8;
   --color-brand-gold-dark: #a77c38;

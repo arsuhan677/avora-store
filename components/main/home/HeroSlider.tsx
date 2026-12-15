@@ -212,7 +212,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isLoading || isFetching) {
     return (
-      <section className="w-full px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+      <section className="w-full py-4 sm:py-6">
         <div className="container-shop">
           <div className="grid aspect-[1/1] grid-cols-1 gap-1 animate-pulse bg-[#102c24] md:aspect-[2.25/1] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-2">
             <div className="bg-gradient-to-br from-[#163c30] via-[#102c24] to-[#081b17] md:row-span-2" />
@@ -263,7 +263,7 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
   const hasTwoSidePanels = sidePanels.length > 1;
 
   return (
-    <section className="w-full px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+    <section className="w-full py-4 sm:py-6">
       <div className="container-shop">
         <div
           className={`group relative grid grid-cols-1 gap-1 overflow-hidden rounded-lg bg-white ${

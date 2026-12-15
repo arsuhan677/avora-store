@@ -17,7 +17,7 @@ export function SectionHeading({
   return (
     <div className="relative mb-6">
       <div className="flex items-center justify-center gap-3">
-        <span className="h-px flex-1 bg-border/80" />
+        <span className="h-px flex-1 bg-foreground/25" />
         <h2
           className={`shrink-0 bg-background px-2 text-center text-lg font-bold uppercase tracking-[0.12em] text-foreground sm:px-4 sm:text-xl ${
             isVisible ? "reveal-visible" : "reveal-base"
@@ -25,7 +25,7 @@ export function SectionHeading({
         >
           {title}
         </h2>
-        <span className="h-px flex-1 bg-border/80" />
+        <span className="h-px flex-1 bg-foreground/25" />
       </div>
       {viewAllHref && (
         <Link

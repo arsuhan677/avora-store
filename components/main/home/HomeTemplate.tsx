@@ -37,6 +37,7 @@ function BestSellersSection({ section }: { section: HomepageSection }) {
       href="/shop?filter=bestsellers"
       products={bestSellers}
       isLoading={isLoading}
+      layout="carousel"
     />
   );
 }

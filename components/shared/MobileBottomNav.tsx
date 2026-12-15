@@ -14,7 +14,7 @@ export function MobileBottomNav() {
 
   const navItems = [
     { name: "nav.home", href: "/", icon: Home },
-    { name: "nav.menu", href: "/shop", icon: Store },
+    { name: "nav.shop", href: "/shop", icon: Store },
     { name: "nav.contact", href: "/contact", icon: Phone },
     { name: "nav.account", href: "/admin", icon: User },
   ];
@@ -23,7 +23,9 @@ export function MobileBottomNav() {
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border/40 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] pb-safe">
       <nav className="flex items-center justify-around h-16">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href !== "/" && pathname?.startsWith(item.href));
+          const isActive =
+            pathname === item.href ||
+            (item.href !== "/" && pathname?.startsWith(item.href));
           const Icon = item.icon;
           return (
             <Link

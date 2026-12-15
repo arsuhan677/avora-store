@@ -6,7 +6,7 @@ import { useStoreSettings } from "@/hooks/useStoreSettings";
 const BENEFITS = [
   {
     icon: Truck,
-    title: "Free Shipping",
+    title: "Cash On Delevery",
     detail: "On orders over ৳500",
   },
   {
@@ -40,7 +40,7 @@ export function HomeBenefitsStrip() {
   return (
     <section
       aria-label="Store benefits"
-      className="w-full px-3 pb-4 sm:px-5 sm:pb-6 lg:px-8"
+      className="w-full pb-4 sm:pb-6"
     >
       <div className="container-shop">
         <div className="grid grid-cols-2 divide-x divide-y divide-border/70 overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm sm:grid-cols-4 sm:divide-y-0">

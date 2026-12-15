@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import ShopPage from "@/components/main/Shop";
 
-export default function page() {
-  redirect("/menu");
+export default function Page() {
+  return <ShopPage />;
 }
