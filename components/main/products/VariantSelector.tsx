@@ -10,7 +10,7 @@ interface VariantSelectorProps {
   selectedSize: string | null;
   onSizeSelect: (size: string) => void;
   selectedColor: string | null;
-  onColorSelect: (color: string) => void;
+  onColorSelect: (color: string | null) => void;
 }
 
 const colorMap: Record<string, string> = {
@@ -49,12 +49,29 @@ export function VariantSelector({
   const sizes = [...new Set(variants.map((variant) => variant.size?.trim()).filter(
     (size): size is string => Boolean(size),
   ))];
-  const colors = [
-    ...new Set(variants.flatMap(variantColors)),
-  ];
+  const colors = selectedSize
+    ? [
+        ...new Set(
+          variants
+            .filter((variant) => variant.size === selectedSize)
+            .flatMap(variantColors),
+        ),
+      ]
+    : sizes.length === 0
+      ? [...new Set(variants.flatMap(variantColors))]
+      : [];
 
   const handleSizeSelect = (size: string) => {
     onSizeSelect(size);
+    if (
+      selectedColor &&
+      !variants
+        .filter((variant) => variant.size === size)
+        .flatMap(variantColors)
+        .some((color) => color.toLowerCase() === selectedColor.toLowerCase())
+    ) {
+      onColorSelect(null);
+    }
   };
 
   const handleColorSelect = (color: string) => {

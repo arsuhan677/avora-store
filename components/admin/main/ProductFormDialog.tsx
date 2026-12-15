@@ -223,6 +223,7 @@ export function ProductFormDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let saveStage = "product";
 
     if (formData.images.length === 0) {
       toast.error("Please add at least one image");
@@ -294,11 +295,13 @@ export function ProductFormDialog({
       }
 
       if (targetProductId) {
+        saveStage = "product rating";
         await setProductRating.mutateAsync({
           productId: targetProductId,
           rating: formData.rating,
         });
 
+        saveStage = "stock visibility";
         await setHideStock.mutateAsync({
           productId: targetProductId,
           hideStock: formData.hide_stock,
@@ -312,17 +315,9 @@ export function ProductFormDialog({
           .filter((variant) => !retainedIds.has(variant.id))
           .map((variant) => variant.id);
 
-        if (removedIds.length > 0) {
-          const { error } = await supabase
-            .from("product_variants")
-            .delete()
-            .in("id", removedIds);
-          if (error) throw error;
-        }
-
         if (variants.length > 0) {
+          saveStage = "product options";
           const variantRows = variants.map((variant, index) => ({
-            ...(variant.id ? { id: variant.id } : {}),
             product_id: targetProductId,
             size: variant.size.trim() || null,
             color: variant.color.trim() || null,
@@ -336,9 +331,34 @@ export function ProductFormDialog({
             stock: parseInt(variant.stock, 10) || 0,
             is_active: variant.is_active,
           }));
+          const existingVariantRows = variantRows.flatMap((row, index) =>
+            variants[index].id ? [{ ...row, id: variants[index].id }] : [],
+          );
+          const newVariantRows = variantRows.filter(
+            (_, index) => !variants[index].id,
+          );
+
+          if (existingVariantRows.length > 0) {
+            const { error } = await supabase
+              .from("product_variants")
+              .upsert(existingVariantRows, { onConflict: "id" });
+            if (error) throw error;
+          }
+
+          if (newVariantRows.length > 0) {
+            const { error } = await supabase
+              .from("product_variants")
+              .insert(newVariantRows);
+            if (error) throw error;
+          }
+        }
+
+        if (removedIds.length > 0) {
+          saveStage = "removed product options";
           const { error } = await supabase
             .from("product_variants")
-            .upsert(variantRows, { onConflict: "id" });
+            .delete()
+            .in("id", removedIds);
           if (error) throw error;
         }
 
@@ -351,8 +371,17 @@ export function ProductFormDialog({
       resetForm();
     } catch (error) {
       console.error(error);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" &&
+              error !== null &&
+              "message" in error &&
+              typeof error.message === "string"
+            ? error.message
+            : "Unknown error";
       toast.error(
-        error instanceof Error ? error.message : "Could not save product options.",
+        `Could not save ${saveStage}: ${errorMessage}`,
       );
     }
   };

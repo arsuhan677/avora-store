@@ -37,7 +37,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 export default function ProductDetailsClient() {
@@ -51,6 +51,7 @@ export default function ProductDetailsClient() {
   const { data: variants = [] } = useProductVariants(product?.id || "");
   const { data: reviews = [] } = useProductReviews(product?.id || "", true);
   const [selectedImage, setSelectedImage] = useState(0);
+  const touchStartX = useRef<number | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
@@ -58,6 +59,7 @@ export default function ProductDetailsClient() {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"description" | "additional" | "reviews">("description");
   const isMobile = useIsMobile();
+  const productImageCount = product?.images.length ?? 0;
   const { data: storeSettings } = useStoreSettings();
   const selectableVariants = useMemo(
     () =>
@@ -68,6 +70,16 @@ export default function ProductDetailsClient() {
     [variants],
   );
   const hasVariants = selectableVariants.length > 0 && Boolean(product?.is_variable);
+
+  useEffect(() => {
+    if (!isMobile || productImageCount < 2) return;
+
+    const intervalId = window.setInterval(() => {
+      setSelectedImage((current) => (current + 1) % productImageCount);
+    }, 4000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isMobile, productImageCount, selectedImage]);
   const selectedVariant = useMemo(() => {
     if (!hasVariants || (!selectedSize && !selectedColor)) return null;
 
@@ -308,7 +320,7 @@ export default function ProductDetailsClient() {
       />
 
       <div
-        className={`container-shop section-padding pt-24 md:pt-28 ${isMobile ? "pb-28" : ""}`}
+        className={`container-shop section-padding pt-6 md:pt-10 ${isMobile ? "pb-28" : ""}`}
       >
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground mb-6 flex-wrap select-none">
@@ -341,61 +353,109 @@ export default function ProductDetailsClient() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-start">
           {/* Product Gallery Section */}
-          <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            <div
-              className="aspect-square rounded-2xl overflow-hidden bg-card border border-border/80 group cursor-zoom-in relative shadow-sm hover:shadow-md transition-shadow"
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                const img = e.currentTarget.querySelector("img");
-                if (img) {
-                  img.style.transformOrigin = `${x}% ${y}%`;
-                }
-              }}
-            >
-              {hasDiscount && (
-                <div className="absolute top-3.5 left-3.5 z-20 bg-destructive text-destructive-foreground px-3 py-1 text-xs font-extrabold rounded-lg shadow-sm tracking-wide">
-                  -{discountPercent}% {t("product.sale")}
+          <div className="-mx-3 w-[calc(100%+1.5rem)] max-w-none sm:-mx-5 sm:w-[calc(100%+2.5rem)] md:mx-0 md:w-full lg:sticky lg:top-24 lg:max-w-[620px] lg:justify-self-end lg:self-start">
+            <div className="grid gap-3 lg:grid-cols-[76px_minmax(0,1fr)] lg:items-start">
+              <div
+                className="group relative aspect-square touch-pan-y cursor-zoom-in overflow-hidden border-y border-border/80 bg-card shadow-sm transition-shadow hover:shadow-md lg:col-start-2 lg:rounded-2xl lg:border"
+                onTouchStart={(event) => {
+                  touchStartX.current = event.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(event) => {
+                  const startX = touchStartX.current;
+                  touchStartX.current = null;
+                  if (startX === null || productImageCount < 2) return;
+
+                  const swipeDistance = event.changedTouches[0].clientX - startX;
+                  if (Math.abs(swipeDistance) < 40) return;
+
+                  setSelectedImage((current) =>
+                    (current + (swipeDistance < 0 ? 1 : -1) + productImageCount) %
+                    productImageCount,
+                  );
+                }}
+                onTouchCancel={() => {
+                  touchStartX.current = null;
+                }}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = ((e.clientX - rect.left) / rect.width) * 100;
+                  const y = ((e.clientY - rect.top) / rect.height) * 100;
+                  const img = e.currentTarget.querySelector("img");
+                  if (img) {
+                    img.style.transformOrigin = `${x}% ${y}%`;
+                  }
+                }}
+              >
+                {hasDiscount && (
+                  <div className="absolute top-3.5 left-3.5 z-20 bg-destructive text-destructive-foreground px-3 py-1 text-xs font-extrabold rounded-lg shadow-sm tracking-wide">
+                    -{discountPercent}% {t("product.sale")}
+                  </div>
+                )}
+
+                <div className="absolute top-3.5 right-3.5 z-20">
+                  <WishlistButton productId={product.id} size="md" className="bg-background/90 backdrop-blur-md border border-border/60 shadow-sm" />
+                </div>
+
+                <Image
+                  key={selectedImage}
+                  src={product.images[selectedImage] || "/placeholder.svg"}
+                  alt={productName}
+                  height={700}
+                  width={700}
+                  priority
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.8] motion-reduce:animate-none animate-in fade-in duration-500"
+                />
+              </div>
+
+              {product.images.length > 1 && (
+                <div
+                  className="flex items-center justify-center gap-2 pt-3 md:hidden"
+                  role="group"
+                  aria-label="Product image gallery"
+                >
+                  {product.images.map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={`Show product image ${index + 1}`}
+                      aria-pressed={selectedImage === index}
+                      onClick={() => setSelectedImage(index)}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        selectedImage === index
+                          ? "w-6 bg-accent"
+                          : "w-2 bg-muted-foreground/30"
+                      }`}
+                    />
+                  ))}
                 </div>
               )}
 
-              <div className="absolute top-3.5 right-3.5 z-20">
-                <WishlistButton productId={product.id} size="md" className="bg-background/90 backdrop-blur-md border border-border/60 shadow-sm" />
-              </div>
-
-              <Image
-                src={product.images[selectedImage] || "/placeholder.svg"}
-                alt={productName}
-                height={700}
-                width={700}
-                priority
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.8]"
-              />
+              {product.images.length > 1 && (
+                <div className="hidden gap-3 overflow-x-auto pb-1 scrollbar-none md:flex lg:col-start-1 lg:row-start-1 lg:max-h-[520px] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1">
+                  {product.images.map((image, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={`Show product image ${index + 1}`}
+                      aria-pressed={selectedImage === index}
+                      onClick={() => setSelectedImage(index)}
+                      className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-200 cursor-pointer ${selectedImage === index
+                        ? "border-accent ring-2 ring-accent/30 shadow-sm"
+                        : "border-border/60 opacity-80 hover:border-accent/40 hover:opacity-100"
+                        }`}
+                    >
+                      <Image
+                        src={image}
+                        alt={`${productName} thumbnail ${index + 1}`}
+                        className="w-full h-full object-cover"
+                        width={72}
+                        height={72}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-
-            {product.images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-                {product.images.map((image, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedImage(index)}
-                    className={`w-18 h-18 shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${selectedImage === index
-                      ? "border-accent ring-2 ring-accent/30 scale-105 shadow-sm"
-                      : "border-border/60 hover:border-accent/40 opacity-80 hover:opacity-100"
-                      }`}
-                  >
-                    <Image
-                      src={image}
-                      alt={`${productName} thumbnail ${index + 1}`}
-                      className="w-full h-full object-cover"
-                      width={72}
-                      height={72}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Product Info & Action Details */}
