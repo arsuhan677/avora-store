@@ -36,7 +36,7 @@ type ProductVariantDraft = {
   is_active: boolean;
 };
 
-const SIZE_OPTIONS = ["One size", "XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const SIZE_OPTIONS = ["One size", "XS", "S", "M", "L", "XL", "XXL", "3XL", "38", "40", "42", "44", "46"];
 const COLOR_OPTIONS = [
   { name: "Black", hex: "#171717" },
   { name: "White", hex: "#ffffff" },
@@ -114,6 +114,9 @@ export function ProductFormDialog({
   );
   const [variantDrafts, setVariantDrafts] =
     useState<ProductVariantDraft[] | null>(null);
+  const [bulkSizes, setBulkSizes] = useState<string[]>([]);
+  const [bulkColors, setBulkColors] = useState<string[]>([]);
+  const [bulkStock, setBulkStock] = useState("10");
   const variants = variantDrafts ?? savedVariantDrafts;
   const hasLegacyFabricOptions = Boolean(
     variantsQuery.data?.some((variant) => variant.fabric),
@@ -816,6 +819,152 @@ export function ProductFormDialog({
                       <option key={size} value={size} />
                     ))}
                   </datalist>
+
+                  {/* Quick Bulk Generator */}
+                  <div className="mb-4 rounded-xl border border-brand-forest/15 bg-brand-cream/30 p-3.5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-brand-forest">
+                        Quick Generate (Select multiple sizes &amp; colors)
+                      </p>
+                      {(bulkSizes.length > 0 || bulkColors.length > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBulkSizes([]);
+                            setBulkColors([]);
+                          }}
+                          className="text-[11px] font-medium text-brand-muted hover:text-brand-forest"
+                        >
+                          Clear selection
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div>
+                        <span className="mb-1 block text-[11px] font-medium text-brand-muted">
+                          Sizes:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {SIZE_OPTIONS.map((size) => {
+                            const selected = bulkSizes.includes(size);
+                            return (
+                              <button
+                                key={size}
+                                type="button"
+                                onClick={() =>
+                                  setBulkSizes((prev) =>
+                                    selected
+                                      ? prev.filter((s) => s !== size)
+                                      : [...prev, size]
+                                  )
+                                }
+                                className={`rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                                  selected
+                                    ? "border-brand-forest bg-brand-forest text-white"
+                                    : "border-brand-forest/20 bg-white text-brand-forest hover:border-brand-forest/50"
+                                }`}
+                              >
+                                {size}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="mb-1 block text-[11px] font-medium text-brand-muted">
+                          Colors:
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {COLOR_OPTIONS.map((color) => {
+                            const selected = bulkColors.includes(color.name);
+                            return (
+                              <button
+                                key={color.name}
+                                type="button"
+                                title={color.name}
+                                onClick={() =>
+                                  setBulkColors((prev) =>
+                                    selected
+                                      ? prev.filter((c) => c !== color.name)
+                                      : [...prev, color.name]
+                                  )
+                                }
+                                className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-all ${
+                                  selected
+                                    ? "border-brand-forest bg-brand-forest text-white"
+                                    : "border-brand-forest/20 bg-white text-brand-forest hover:border-brand-forest/50"
+                                }`}
+                              >
+                                <span
+                                  className="h-3 w-3 rounded-full border border-black/15"
+                                  style={{ backgroundColor: color.hex }}
+                                />
+                                {color.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <label className="flex items-center gap-1.5 text-[11px] font-medium text-brand-forest">
+                          Default Stock:
+                          <input
+                            type="number"
+                            min={0}
+                            value={bulkStock}
+                            onChange={(e) => setBulkStock(e.target.value)}
+                            className="h-8 w-20 rounded-lg border border-brand-forest/20 bg-white px-2 text-xs text-brand-forest"
+                          />
+                        </label>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={
+                            (bulkSizes.length === 0 && bulkColors.length === 0) ||
+                            variantsQuery.isLoading ||
+                            variantsQuery.isError
+                          }
+                          onClick={() => {
+                            const sizesToUse = bulkSizes.length > 0 ? bulkSizes : [""];
+                            const colorsToUse = bulkColors.length > 0 ? bulkColors : [""];
+                            updateVariants((current) => {
+                              const existingKeys = new Set(
+                                current.map(
+                                  (v) =>
+                                    `${v.size.trim().toLowerCase()}|${v.color.trim().toLowerCase()}`
+                                )
+                              );
+                              const next = [...current];
+                              for (const s of sizesToUse) {
+                                for (const c of colorsToUse) {
+                                  const key = `${s.toLowerCase()}|${c.toLowerCase()}`;
+                                  if (!existingKeys.has(key)) {
+                                    existingKeys.add(key);
+                                    next.push({
+                                      size: s,
+                                      color: c,
+                                      sku: "",
+                                      stock: bulkStock || formData.stock || "10",
+                                      is_active: true,
+                                    });
+                                  }
+                                }
+                              }
+                              return next;
+                            });
+                            setBulkSizes([]);
+                            setBulkColors([]);
+                          }}
+                          className="h-8 rounded-lg bg-brand-forest px-3 text-xs font-semibold text-white hover:bg-brand-forest-soft"
+                        >
+                          Generate ({Math.max(bulkSizes.length, 1) * Math.max(bulkColors.length, 1)})
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                   <datalist id="product-color-options">
                     {COLOR_OPTIONS.map((color) => (
                       <option key={color.name} value={color.name} />

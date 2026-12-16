@@ -320,6 +320,56 @@ export default function PromoBannersSettings() {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                  Product Details Link (e.g. /products/panjabi-slug)
+                </label>
+                <Input
+                  value={(storyBanner as { primary_cta_href?: string }).primary_cta_href || ""}
+                  onChange={(e) =>
+                    setStoryBanner((prev) => ({
+                      ...prev,
+                      primary_cta_href: e.target.value,
+                    }))
+                  }
+                  placeholder="/products/panjabi-slug"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                  Price (shown on details page, hidden on banner)
+                </label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={(storyBanner as { price?: string }).price || ""}
+                  onChange={(e) =>
+                    setStoryBanner((prev) => ({
+                      ...prev,
+                      price: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g., 990"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1">
+                  Offer End Date (Countdown)
+                </label>
+                <Input
+                  type="datetime-local"
+                  value={(storyBanner as { end_date?: string }).end_date || ""}
+                  onChange={(e) =>
+                    setStoryBanner((prev) => ({
+                      ...prev,
+                      end_date: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+
               <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
                 <input
                   type="checkbox"

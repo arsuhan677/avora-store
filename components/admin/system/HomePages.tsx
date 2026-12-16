@@ -1,5 +1,7 @@
 "use client";
 
+import { Label } from "@/components/ui/label";
+
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,7 @@ const SECTION_LABELS: Record<string, string> = {
   featured_collections: "Featured Collections",
   material_highlight: "Material & Size Highlight",
   customer_gallery: "Customer Gallery",
+  sale_banner: "Limited-Time Sale Banner",
 };
 
 export default function AdminHomepage() {
@@ -91,7 +94,9 @@ export default function AdminHomepage() {
   }, [templates, selectedTemplateId]);
 
   useEffect(() => {
-    setLocalSections([...sections]);
+    setLocalSections((prev) =>
+      prev.length === 0 && sections.length === 0 ? prev : [...sections],
+    );
   }, [sections]);
 
   const activeTemplate = templates?.find((t) => t.is_active);
