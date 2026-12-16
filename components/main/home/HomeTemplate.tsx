@@ -5,7 +5,7 @@ import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
 import { HeroSlider } from "@/components/main/home/HeroSlider";
 import { HomeBenefitsStrip } from "@/components/main/home/HomeBenefitsStrip";
 import { ProductGridSection } from "@/components/main/home/ProductGridSection";
-import { SaleCountdownBanner, type SaleBannerSettings } from "@/components/main/home/SaleCountdownBanner";
+import { SaleCountdownBanner } from "@/components/main/home/SaleCountdownBanner";
 import { PromoCardsSection } from "@/components/main/home/PromoCardsSection";
 import { RevealSection } from "@/components/main/home/RevealSection";
 import { HomepageSection } from "@/hooks/useHomePageTemplates";
@@ -100,12 +100,6 @@ export function DefaultHomepage({
     (section) => section.section_type === "featured_categories",
   );
 
-  const saleBannerSection = sections.find(
-    (s) =>
-      (s.section_type === "sale_banner" || s.section_type === "visual_hero") &&
-      s.is_active !== false
-  );
-
   return (
     <>
       {allowedSections.map((section) => {
@@ -117,15 +111,7 @@ export function DefaultHomepage({
         return (
           <React.Fragment key={section.id}>
             {content}
-            {section.section_type === "new_arrivals" && (
-              <SaleCountdownBanner
-                settings={
-                  (saleBannerSection?.settings as SaleBannerSettings) ||
-                  (section.settings as SaleBannerSettings) ||
-                  {}
-                }
-              />
-            )}
+            {section.section_type === "new_arrivals" && <SaleCountdownBanner />}
           </React.Fragment>
         );
       })}
@@ -134,8 +120,6 @@ export function DefaultHomepage({
           <PromoCardsSection />
           <RevealSection>
             <CustomerReviews />
-          </RevealSection>
-          <RevealSection>
           </RevealSection>
         </>
       )}
