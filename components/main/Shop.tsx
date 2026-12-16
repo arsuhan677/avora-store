@@ -164,7 +164,7 @@ export default function ShopPage() {
     <>
       <div className="bg-background min-h-screen pb-20">
         {/* Top Banner & Breadcrumb Header */}
-        <div className="bg-secondary/40 border-b border-border/60 py-6 md:py-8 mb-6">
+        <div className="hidden md:block bg-secondary/40 border-b border-border/60 py-6 md:py-8 mb-6">
           <div className="container-shop">
             {/* Breadcrumbs */}
             <nav className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
@@ -301,7 +301,7 @@ export default function ShopPage() {
             </aside>
 
             {/* Main Content Area */}
-            <div className="flex-1 min-w-0">
+            <div className="w-full flex-1 min-w-0">
               {/* Control Bar: Search, Sorting, Grid Density, Mobile Drawer */}
               <div className="bg-card border border-border/80 rounded-2xl p-3.5 mb-5 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
                 {/* Search Bar */}

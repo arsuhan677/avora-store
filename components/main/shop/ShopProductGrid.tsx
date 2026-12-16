@@ -65,7 +65,7 @@ export function ShopProductGrid({
           className={
             gridCols === "list"
               ? "space-y-4"
-              : `grid gap-3 ${
+              : `grid w-full gap-3 ${
                   gridCols === "2"
                     ? "grid-cols-2"
                     : gridCols === "4"

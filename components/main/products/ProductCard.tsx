@@ -94,7 +94,7 @@ export function ProductCard({ product }: ProductCardProps) {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className="relative aspect-[10/11] overflow-hidden rounded-xl bg-secondary/40"
+        className="relative aspect-[4/5] overflow-hidden rounded-xl bg-secondary/40 sm:aspect-[10/11]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -210,25 +210,13 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         <div className="mt-auto pt-3">
-          {needsOptions ? (
-            <Link
-              href={`/products/${product.slug}`}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-forest px-3 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-brand-forest-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
-            >
-              Order Now
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={handleAddToCartClick}
-              disabled={isOutOfStock}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-forest px-3 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-brand-forest-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
-            >
-              <ShoppingCart className="h-3.5 w-3.5" />
-              Order Now
-            </button>
-          )}
+          <Link
+            href={`/products/${product.slug}`}
+            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-forest px-3 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-brand-forest-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+          >
+            Order Now
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </div>
     </article>

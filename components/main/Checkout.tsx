@@ -400,7 +400,7 @@ export default function CheckoutPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      placeholder="+966 5X XXX XXXX"
+                      placeholder="017XX-XXXXXX"
                       className="w-full rounded-xl bg-brand-cream border border-brand-forest/15 px-4 py-3 text-sm text-brand-forest placeholder:text-brand-muted/45 focus:outline-none focus:border-brand-forest/50"
                     />
                   </div>
@@ -571,7 +571,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Right Column: Coffee Order Summary */}
-            <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
               <div className="bg-white rounded-3xl border border-brand-forest/10 p-6 sm:p-7 shadow-[0_12px_36px_rgba(16,44,36,0.06)] space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-brand-forest/10">
                   <h2 className="text-xl font-semibold text-brand-forest">
