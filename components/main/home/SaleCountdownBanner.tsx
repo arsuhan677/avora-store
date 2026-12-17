@@ -147,7 +147,7 @@ export function SaleCountdownBanner({
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={primary_cta_href}
-                className="inline-flex h-11 items-center justify-center rounded-md bg-rose-700 px-6 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-rose-600"
+                className="btn-accent inline-flex h-11 items-center justify-center rounded-md px-6 text-xs font-semibold uppercase tracking-wider"
               >
                 {primary_cta_text}
               </Link>

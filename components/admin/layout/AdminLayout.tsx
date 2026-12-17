@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 import { AdminHeader } from "./Header";
 import { AdminSidebar } from "./Sidebar";
-import { DashboardLoader } from "@/components/shared/DashboardLoader";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -53,7 +52,7 @@ export function AdminLayout({ children }: Props) {
   }
 
   if (isLoading) {
-    return <DashboardLoader />;
+    return null;
   }
 
   if (!user) {
