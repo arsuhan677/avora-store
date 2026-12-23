@@ -76,8 +76,8 @@ export function Footer() {
     "2nd Floor, House # 25, Block # H, Road # 11";
 
   return (
-    <footer className="w-full bg-brand-forest text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16">
+    <footer className="w-full border-t border-border bg-white text-brand-forest">
+      <div className="container-shop py-14 md:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Column 1: Logo & Tagline */}
           <div className="space-y-5">
@@ -92,12 +92,12 @@ export function Footer() {
                   className="h-10 w-auto object-contain"
                 />
               ) : (
-                <span className="text-2xl font-bold tracking-tight text-white">
+                <span className="text-2xl font-bold tracking-tight text-brand-forest">
                   {storeName}
                 </span>
               )}
             </Link>
-            <p className="text-sm text-white/75 leading-relaxed max-w-xs">
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
               {storeTagline}
             </p>
           </div>
@@ -106,7 +106,7 @@ export function Footer() {
           <div className="flex gap-10 md:contents">
             {/* Column 2: Quick Links */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-brand-forest mb-5">
                 {t("footer.quickLinks")}
               </h3>
               <ul className="space-y-3">
@@ -114,7 +114,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/75 hover:text-brand-gold transition-colors"
+                      className="text-sm text-muted-foreground hover:text-accent transition-colors"
                     >
                       {link.name}
                     </Link>
@@ -125,7 +125,7 @@ export function Footer() {
 
             {/* Column 3: Information */}
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-brand-forest mb-5">
                 {t("footer.information")}
               </h3>
               <ul className="space-y-3">
@@ -133,7 +133,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/75 hover:text-brand-gold transition-colors"
+                      className="text-sm text-muted-foreground hover:text-accent transition-colors"
                     >
                       {link.name}
                     </Link>
@@ -146,16 +146,16 @@ export function Footer() {
           {/* Column 4: Contact & Follow Us */}
           <div className="space-y-6">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-brand-forest mb-5">
                 {t("footer.contactUs")}
               </h3>
-              <ul className="space-y-3 text-sm text-white/75">
+              <ul className="space-y-3 text-sm text-muted-foreground">
                 {storePhone && (
                   <li className="flex items-start gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 mt-0.5 text-white" />
+                    <Phone className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
                     <a
                       href={`tel:${storePhone}`}
-                      className="hover:text-brand-gold transition-colors"
+                      className="hover:text-accent transition-colors"
                     >
                       {storePhone}
                     </a>
@@ -163,10 +163,10 @@ export function Footer() {
                 )}
                 {storeEmail && (
                   <li className="flex items-start gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 mt-0.5 text-white" />
+                    <Mail className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
                     <a
                       href={`mailto:${storeEmail}`}
-                      className="hover:text-brand-gold transition-colors break-all"
+                      className="hover:text-accent transition-colors break-all"
                     >
                       {storeEmail}
                     </a>
@@ -174,7 +174,7 @@ export function Footer() {
                 )}
                 {storeAddress && (
                   <li className="flex items-start gap-2.5">
-                    <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-white" />
+                    <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-accent" />
                     <span>{t("checkout.address")}: {storeAddress}</span>
                   </li>
                 )}
@@ -182,7 +182,7 @@ export function Footer() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-brand-forest mb-3.5">
                 {t("footer.followUs")}
               </h3>
               <div className="flex items-center gap-3">
@@ -195,7 +195,7 @@ export function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.name}
-                      className="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center text-white hover:border-brand-gold hover:text-brand-gold transition-colors"
+                      className="w-9 h-9 rounded-full border border-border flex items-center justify-center text-brand-forest hover:border-accent hover:text-accent transition-colors"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -208,9 +208,9 @@ export function Footer() {
       </div>
 
       {/* Bottom Copyright Bar */}
-      <div className="bg-brand-forest-deep border-t border-white/10 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-xs text-white/70">
+      <div className="bg-secondary/60 border-t border-border py-4">
+        <div className="container-shop text-center">
+          <p className="text-xs text-muted-foreground">
             Copyright &copy; {new Date().getFullYear()}. {t("footer.allRightsReserved")}.{" "}
             {storeName}.
           </p>

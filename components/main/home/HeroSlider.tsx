@@ -60,7 +60,7 @@ function HeroPanel({
 
   return (
     <div
-      className={`group/tile relative min-h-0 overflow-hidden bg-[#102c24] ${className}`}
+      className={`group/tile relative min-h-0 overflow-hidden bg-brand-forest ${className}`}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -112,7 +112,7 @@ function HeroPanel({
                 )}
                 {ctaText && (
                   <span
-                    className={`inline-flex items-center gap-1.5 font-semibold text-[#f0d99f] ${
+                    className={`inline-flex items-center gap-1.5 font-semibold text-white/95 ${
                       featured ? "mt-3 text-xs sm:mt-5 sm:text-sm" : "mt-2 text-[10px] sm:mt-3 sm:text-xs"
                     }`}
                   >
@@ -131,7 +131,7 @@ function HeroPanel({
           <button
             type="button"
             onClick={prevSlide}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78]"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label={`Previous image in panel ${slotNumber}`}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -142,7 +142,7 @@ function HeroPanel({
               type="button"
               onClick={() => setCurrentSlide(index)}
               className={`h-1.5 rounded-full transition-all ${
-                index === activeIndex ? "w-5 bg-[#dfbd78]" : "w-1.5 bg-white/70"
+                index === activeIndex ? "w-5 bg-accent" : "w-1.5 bg-white/70"
               }`}
               aria-label={`Show image ${index + 1} in panel ${slotNumber}`}
               aria-current={index === activeIndex ? "true" : undefined}
@@ -151,7 +151,7 @@ function HeroPanel({
           <button
             type="button"
             onClick={nextSlide}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dfbd78]"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label={`Next image in panel ${slotNumber}`}
           >
             <ChevronRight className="h-4 w-4" />
@@ -194,13 +194,13 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
 
   if (isError) {
     return (
-      <section className="flex min-h-72 w-full items-center justify-center bg-[#102c24] px-6 text-center text-white">
+      <section className="flex min-h-72 w-full items-center justify-center bg-brand-forest px-6 text-center text-white">
         <div className="flex flex-col items-center gap-4">
           <p className="font-medium text-white/75">
             Couldn&apos;t load the slider. {error instanceof Error ? error.message : ""}
           </p>
           <Button
-            className="rounded-full bg-[#d7b56d] px-6 text-[#102c24] hover:bg-[#e6c982]"
+            className="rounded-full bg-accent px-6 text-accent-foreground hover:bg-accent/90"
             onClick={() => refetch()}
           >
             Retry
@@ -214,15 +214,15 @@ export function HeroSlider({ initialSlides }: { initialSlides?: SliderSlide[] })
     return (
       <section className="w-full py-4 sm:py-6">
         <div className="container-shop">
-          <div className="grid aspect-[1/1] grid-cols-1 gap-1 animate-pulse bg-[#102c24] md:aspect-[2.25/1] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-2">
-            <div className="bg-gradient-to-br from-[#163c30] via-[#102c24] to-[#081b17] md:row-span-2" />
-            <div className="hidden bg-gradient-to-br from-[#163c30] via-[#102c24] to-[#081b17] md:block" />
-            <div className="hidden bg-gradient-to-br from-[#163c30] via-[#102c24] to-[#081b17] md:block" />
+          <div className="grid aspect-[1/1] grid-cols-1 gap-1 animate-pulse bg-brand-forest md:aspect-[2.25/1] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:grid-rows-2">
+            <div className="bg-brand-forest/80 md:row-span-2" />
+            <div className="hidden bg-brand-forest/80 md:block" />
+            <div className="hidden bg-brand-forest/80 md:block" />
           </div>
           {isStuck && (
             <div className="mt-4 flex justify-center">
               <Button
-                className="rounded-full bg-[#d7b56d] px-6 text-[#102c24] hover:bg-[#e6c982]"
+                className="rounded-full bg-accent px-6 text-accent-foreground hover:bg-accent/90"
                 onClick={() => refetch()}
               >
                 Loading too long — Retry

@@ -79,42 +79,42 @@
     --font-family-base: var(--font-dm-sans), sans-serif;
     --font-family-heading: var(--font-dm-sans), sans-serif;
 
-    /* Saudi-inspired forest green, warm gold, and cream */
-    --background: 42 54% 97%;
-    --foreground: 155 37% 14%;
+    /* AVORA brand palette: charcoal (#2f2b2b) & crimson (#7f2929) on warm alabaster */
+    --background: 20 25% 98%;
+    --foreground: 0 4% 18%;
 
     /* Card and elevated surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 155 37% 14%;
+    --card-foreground: 0 4% 18%;
 
     /* Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 155 37% 14%;
+    --popover-foreground: 0 4% 18%;
 
-    /* Primary - Deep Saudi green */
-    --primary: 157 46% 18%;
-    --primary-foreground: 42 54% 97%;
+    /* Primary - AVORA Charcoal (#2f2b2b) */
+    --primary: 0 4% 18%;
+    --primary-foreground: 0 0% 98%;
 
-    /* Secondary - Soft sand */
-    --secondary: 42 38% 93%;
-    --secondary-foreground: 155 32% 19%;
+    /* Secondary - Warm stone tint */
+    --secondary: 0 16% 95%;
+    --secondary-foreground: 0 4% 20%;
 
-    /* Muted - Warm stone */
-    --muted: 42 24% 92%;
-    --muted-foreground: 153 10% 42%;
+    /* Muted - Neutral stone */
+    --muted: 0 12% 93%;
+    --muted-foreground: 0 3% 42%;
 
-    /* Accent - Warm gold */
-    --accent: 40 58% 67%;
-    --accent-foreground: 155 37% 14%;
+    /* Accent - AVORA Crimson Red (#7f2929) */
+    --accent: 0 51% 33%;
+    --accent-foreground: 0 0% 100%;
 
     /* Destructive */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
     /* Border and inputs */
-    --border: 40 24% 84%;
-    --input: 40 24% 84%;
-    --ring: 40 58% 67%;
+    --border: 0 14% 89%;
+    --input: 0 14% 89%;
+    --ring: 0 51% 33%;
 
     --radius: 0.5rem;
 
@@ -154,14 +154,14 @@
     --shadow-product: 0 8px 30px rgba(0, 0, 0, 0.08);
 
     /* Sidebar */
-    --sidebar-background: 42 54% 97%;
-    --sidebar-foreground: 155 32% 19%;
-    --sidebar-primary: 157 46% 18%;
-    --sidebar-primary-foreground: 42 54% 97%;
-    --sidebar-accent: 42 38% 93%;
-    --sidebar-accent-foreground: 155 37% 14%;
-    --sidebar-border: 40 24% 84%;
-    --sidebar-ring: 40 58% 67%;
+    --sidebar-background: 20 25% 98%;
+    --sidebar-foreground: 0 4% 18%;
+    --sidebar-primary: 0 4% 18%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 0 16% 95%;
+    --sidebar-accent-foreground: 0 4% 18%;
+    --sidebar-border: 0 14% 89%;
+    --sidebar-ring: 0 51% 33%;
   }
 
   .dark {

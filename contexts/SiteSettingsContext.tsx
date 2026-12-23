@@ -5,58 +5,10 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
 } from "react";
 import enTranslations from "../il8n/translations/en.json";
 
 const loadedTranslations = enTranslations;
-
-// Helper function to convert hex color to HSL string
-function hexToHSL(hex: string): string {
-  // Remove # if present
-  hex = hex.replace(/^#/, "");
-
-  // Parse hex values
-  const r = parseInt(hex.substring(0, 2), 16) / 255;
-  const g = parseInt(hex.substring(2, 4), 16) / 255;
-  const b = parseInt(hex.substring(4, 6), 16) / 255;
-
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0;
-  let s = 0;
-  const l = (max + min) / 2;
-
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-
-    switch (max) {
-      case r:
-        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-        break;
-      case g:
-        h = ((b - r) / d + 2) / 6;
-        break;
-      case b:
-        h = ((r - g) / d + 4) / 6;
-        break;
-    }
-  }
-
-  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
-}
-
-// Returns HSL for white or black foreground based on hex luminance
-function getContrastForeground(hex: string): string {
-  hex = hex.replace(/^#/, "");
-  const r = parseInt(hex.substring(0, 2), 16) / 255;
-  const g = parseInt(hex.substring(2, 4), 16) / 255;
-  const b = parseInt(hex.substring(4, 6), 16) / 255;
-  // Relative luminance
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.5 ? "220 20% 12%" : "0 0% 100%";
-}
 
 export interface SiteSettings {
   id: string;
@@ -108,14 +60,14 @@ const defaultSettings: SiteSettings = {
   fb_pixel_id: null,
   fb_pixel_test_event_code: null,
   cookie_consent_enabled: false,
-  theme_accent_color: "#e85a4f",
-  brand_primary: "#1a1a2e",
-  brand_secondary: "#f0f0f0",
-  brand_accent: "#e85a4f",
-  brand_background: "#faf9f7",
-  brand_foreground: "#1a1a2e",
-  brand_muted: "#6b7280",
-  brand_border: "#e5e7eb",
+  theme_accent_color: "#7f2929",
+  brand_primary: "#2f2b2b",
+  brand_secondary: "#f3efef",
+  brand_accent: "#7f2929",
+  brand_background: "#faf8f7",
+  brand_foreground: "#2f2b2b",
+  brand_muted: "#6e6868",
+  brand_border: "#e7e0e0",
   brand_card: "#ffffff",
   brand_radius: "0.5",
   fb_capi_enabled: false,
@@ -164,163 +116,6 @@ export const SiteSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   });
 
   const activeSettings = settings || defaultSettings;
-
-  // Apply all brand theme colors to CSS variables
-  useEffect(() => {
-    if (!settings) return;
-    
-    const root = document.documentElement;
-    const s = activeSettings;
-    const themeVars: Record<string, string> = {};
-
-    // Apply accent (also used as ring)
-    const accentColor = s.brand_accent || s.theme_accent_color;
-    if (accentColor) {
-      const accentHsl = hexToHSL(accentColor);
-      root.style.setProperty("--accent", accentHsl);
-      root.style.setProperty("--ring", accentHsl);
-      root.style.setProperty("--sidebar-ring", accentHsl);
-      // Compute accent foreground (white or black based on luminance)
-      root.style.setProperty(
-        "--accent-foreground",
-        getContrastForeground(accentColor),
-      );
-      // Update gradient to use the new accent color
-      root.style.setProperty(
-        "--gradient-accent",
-        `linear-gradient(135deg, hsl(${accentHsl}) 0%, hsl(${accentHsl}) 100%)`,
-      );
-
-      themeVars["--accent"] = accentHsl;
-      themeVars["--ring"] = accentHsl;
-      themeVars["--sidebar-ring"] = accentHsl;
-      themeVars["--accent-foreground"] = getContrastForeground(accentColor);
-      themeVars["--gradient-accent"] = `linear-gradient(135deg, hsl(${accentHsl}) 0%, hsl(${accentHsl}) 100%)`;
-    }
-
-    // Apply primary
-    if (s.brand_primary) {
-      const primaryHsl = hexToHSL(s.brand_primary);
-      root.style.setProperty("--primary", primaryHsl);
-      root.style.setProperty("--sidebar-primary", primaryHsl);
-      root.style.setProperty(
-        "--primary-foreground",
-        getContrastForeground(s.brand_primary),
-      );
-      root.style.setProperty(
-        "--sidebar-primary-foreground",
-        getContrastForeground(s.brand_primary),
-      );
-
-      themeVars["--primary"] = primaryHsl;
-      themeVars["--sidebar-primary"] = primaryHsl;
-      themeVars["--primary-foreground"] = getContrastForeground(s.brand_primary);
-      themeVars["--sidebar-primary-foreground"] = getContrastForeground(s.brand_primary);
-    }
-
-    // Apply secondary
-    if (s.brand_secondary) {
-      const secondaryHsl = hexToHSL(s.brand_secondary);
-      root.style.setProperty("--secondary", secondaryHsl);
-      root.style.setProperty("--sidebar-accent", secondaryHsl);
-      root.style.setProperty(
-        "--secondary-foreground",
-        getContrastForeground(s.brand_secondary),
-      );
-
-      themeVars["--secondary"] = secondaryHsl;
-      themeVars["--sidebar-accent"] = secondaryHsl;
-      themeVars["--secondary-foreground"] = getContrastForeground(s.brand_secondary);
-    }
-
-    // Apply background
-    if (s.brand_background) {
-      const bgHsl = hexToHSL(s.brand_background);
-      root.style.setProperty("--background", bgHsl);
-      root.style.setProperty(
-        "--sidebar-background",
-        bgHsl,
-      );
-
-      themeVars["--background"] = bgHsl;
-      themeVars["--sidebar-background"] = bgHsl;
-    }
-
-    // Apply foreground
-    if (s.brand_foreground) {
-      const fgHsl = hexToHSL(s.brand_foreground);
-      root.style.setProperty("--foreground", fgHsl);
-      root.style.setProperty(
-        "--sidebar-foreground",
-        fgHsl,
-      );
-
-      themeVars["--foreground"] = fgHsl;
-      themeVars["--sidebar-foreground"] = fgHsl;
-    }
-
-    // Apply muted
-    if (s.brand_muted) {
-      const mutedHsl = hexToHSL(s.brand_muted);
-      root.style.setProperty("--muted-foreground", mutedHsl);
-      themeVars["--muted-foreground"] = mutedHsl;
-    }
-
-    // Apply border
-    if (s.brand_border) {
-      const borderHsl = hexToHSL(s.brand_border);
-      root.style.setProperty("--border", borderHsl);
-      root.style.setProperty("--input", borderHsl);
-      root.style.setProperty("--sidebar-border", borderHsl);
-
-      themeVars["--border"] = borderHsl;
-      themeVars["--input"] = borderHsl;
-      themeVars["--sidebar-border"] = borderHsl;
-    }
-
-    // Apply card
-    if (s.brand_card) {
-      const cardHsl = hexToHSL(s.brand_card);
-      root.style.setProperty("--card", cardHsl);
-      root.style.setProperty("--popover", cardHsl);
-      root.style.setProperty(
-        "--card-foreground",
-        getContrastForeground(s.brand_card),
-      );
-      root.style.setProperty(
-        "--popover-foreground",
-        getContrastForeground(s.brand_card),
-      );
-
-      themeVars["--card"] = cardHsl;
-      themeVars["--popover"] = cardHsl;
-      themeVars["--card-foreground"] = getContrastForeground(s.brand_card);
-      themeVars["--popover-foreground"] = getContrastForeground(s.brand_card);
-    }
-
-    // Apply radius
-    if (s.brand_radius) {
-      root.style.setProperty("--radius", `${s.brand_radius}rem`);
-      themeVars["--radius"] = `${s.brand_radius}rem`;
-    }
-
-    try {
-      localStorage.setItem("site-theme-colors", JSON.stringify(themeVars));
-    } catch {
-      // Ignore storage errors in private browsing/environments
-    }
-  }, [
-    activeSettings.brand_primary,
-    activeSettings.brand_secondary,
-    activeSettings.brand_accent,
-    activeSettings.brand_background,
-    activeSettings.brand_foreground,
-    activeSettings.brand_muted,
-    activeSettings.brand_border,
-    activeSettings.brand_card,
-    activeSettings.brand_radius,
-    activeSettings.theme_accent_color,
-  ]);
 
   // Translation function
   const t = useCallback(

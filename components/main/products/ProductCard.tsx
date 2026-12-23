@@ -162,7 +162,7 @@ export function ProductCard({ product }: ProductCardProps) {
             className="flex shrink-0 items-center gap-1"
             aria-label={`Rated ${ratingValue.toFixed(1)} out of 5`}
           >
-            <Star className="h-3.5 w-3.5 fill-brand-gold text-brand-gold" aria-hidden="true" />
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
             <span className="text-xs font-semibold text-foreground">
               {ratingValue.toFixed(1)}
             </span>

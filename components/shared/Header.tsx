@@ -28,23 +28,23 @@ export function Header() {
   const storeLogo = storeSettings?.store_logo || "";
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-brand-forest text-white">
-      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[88px] lg:px-7">
+    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-white/95 text-brand-forest shadow-xs backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[75px] lg:px-7">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           {isLoading ? (
-            <div className="h-12 w-16 shrink-0 animate-pulse rounded-sm bg-white/10 sm:h-14 sm:w-[84px]" />
+            <div className="h-14 w-24 shrink-0 animate-pulse rounded-sm bg-muted sm:h-16 sm:w-[120px]" />
           ) : storeLogo ? (
-            <div className="relative h-12 w-16 shrink-0 sm:h-14 sm:w-[84px]">
+            <div className="relative h-14 w-24 shrink-0 sm:h-16 sm:w-[120px]">
               <Image
                 src={storeLogo}
                 alt={storeName}
                 fill
-                sizes="(max-width: 640px) 64px, 84px"
-                className="object-contain"
+                sizes="(max-width: 640px) 96px, 120px"
+                className="object-contain object-left"
               />
             </div>
           ) : (
-            <span className="text-lg font-medium uppercase tracking-[0.3em] text-white">
+            <span className="text-lg font-medium uppercase tracking-[0.3em] text-brand-forest">
               {storeName}
             </span>
           )}
@@ -60,9 +60,8 @@ export function Header() {
                 key={link.key}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`text-[13px] font-bold uppercase text-white transition-colors hover:text-brand-gold ${
-                  active ? "text-brand-gold" : ""
-                }`}
+                className={`text-[15px] font-bold uppercase transition-colors hover:text-accent ${active ? "text-accent underline decoration-accent decoration-2 underline-offset-8" : "text-brand-forest"
+                  }`}
               >
                 {t(link.key)}
               </Link>
@@ -74,18 +73,18 @@ export function Header() {
           <Link
             href="/checkout"
             aria-label={`Shopping cart, ${totalItems} items`}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-brand-gold"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-brand-forest transition-colors hover:bg-brand-forest/5 hover:text-accent"
           >
             <ShoppingCart className="h-5 w-5" />
             {totalItems > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold text-brand-forest">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
                 {totalItems > 99 ? "99+" : totalItems}
               </span>
             )}
           </Link>
           <Link
             href="/checkout"
-            className="flex h-[46px] items-center justify-center bg-brand-gold px-6 text-[13px] font-semibold uppercase tracking-[0.2em] text-brand-forest transition-colors hover:bg-brand-gold-light"
+            className="flex h-[46px] items-center justify-center bg-accent px-6 text-[13px] font-semibold uppercase tracking-[0.2em] text-accent-foreground transition-colors hover:bg-accent/90"
           >
             {t("reservation")}
           </Link>
@@ -96,35 +95,35 @@ export function Header() {
             <Link
               href="/checkout"
               aria-label={`Shopping cart, ${totalItems} items`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-brand-gold"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-brand-forest transition-colors hover:bg-brand-forest/5 hover:text-accent"
             >
               <ShoppingCart className="h-5 w-5" />
               {totalItems > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold text-brand-forest">
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
             </Link>
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="text-brand-forest hover:bg-brand-forest/5 hover:text-accent" aria-label="Open menu">
                   <Menu className="size-6" strokeWidth={2.5} />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[85vw] max-w-xs border-white/10 bg-brand-forest text-white">
+              <SheetContent side="right" className="w-[85vw] max-w-xs border-border bg-white text-brand-forest">
                 <div className="flex flex-col gap-5 pt-8">
                   <div className="flex flex-col gap-5 px-5">
                     {NAV_LINKS.map((link) => (
                       <SheetClose asChild key={link.key}>
-                        <Link href={link.href} className="rounded-lg px-2 py-2 text-base font-semibold uppercase tracking-wide text-white transition-colors hover:bg-white/5 hover:text-brand-gold">
+                        <Link href={link.href} className="rounded-lg px-2 py-2 text-base font-semibold uppercase tracking-wide text-brand-forest transition-colors hover:bg-secondary hover:text-accent">
                           {t(link.key)}
                         </Link>
                       </SheetClose>
                     ))}
                   </div>
-                  <div className="mt-2 flex flex-col gap-4 border-t border-white/10 pt-5">
+                  <div className="mt-2 flex flex-col gap-4 border-t border-border pt-5">
                     <SheetClose asChild>
-                      <Link href="/checkout" className="bg-brand-gold px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-brand-forest hover:bg-brand-gold-light">
+                      <Link href="/checkout" className="bg-accent px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-accent-foreground hover:bg-accent/90">
                         {t("reservation")}
                       </Link>
                     </SheetClose>

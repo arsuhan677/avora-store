@@ -15,13 +15,12 @@ import {
   validatePixelId,
 } from "@/lib/facebook-pixel";
 import { createClient } from "@/utils/supabase/client";
-import { Globe, Megaphone, Palette, Store } from "lucide-react";
+import { Globe, Megaphone, Store } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { GlobalSettingsTab } from "./GlobalSettingsTab";
 import { MarketingSettingsTab } from "./MarketingSettingsTab";
 import { StoreSettingsTab } from "./StoreSettingsTab";
-import { ThemeSettingsTab } from "./ThemeSettingsTab";
 
 async function getFunctionErrorMessage(error: unknown): Promise<string> {
   if (
@@ -59,14 +58,14 @@ export default function AdminSettings() {
     currencyCode: settings.currency_code,
     currencySymbol: settings.currency_symbol,
     currencyLocale: settings.currency_locale,
-    themeAccentColor: settings.theme_accent_color || "#e85a4f",
-    brand_primary: settings.brand_primary || "#1a1a2e",
-    brand_secondary: settings.brand_secondary || "#f0f0f0",
-    brand_accent: settings.brand_accent || "#e85a4f",
-    brand_background: settings.brand_background || "#faf9f7",
-    brand_foreground: settings.brand_foreground || "#1a1a2e",
-    brand_muted: settings.brand_muted || "#6b7280",
-    brand_border: settings.brand_border || "#e5e7eb",
+    themeAccentColor: settings.theme_accent_color || "#7f2929",
+    brand_primary: settings.brand_primary || "#2f2b2b",
+    brand_secondary: settings.brand_secondary || "#f3efef",
+    brand_accent: settings.brand_accent || "#7f2929",
+    brand_background: settings.brand_background || "#faf8f7",
+    brand_foreground: settings.brand_foreground || "#2f2b2b",
+    brand_muted: settings.brand_muted || "#6e6868",
+    brand_border: settings.brand_border || "#e7e0e0",
     brand_card: settings.brand_card || "#ffffff",
     brand_radius: settings.brand_radius || "0.5",
     show_stock_to_visitors: settings.show_stock_to_visitors ?? true,
@@ -218,14 +217,14 @@ export default function AdminSettings() {
       currencyCode: d.currencyCode,
       currencySymbol: d.currencySymbol,
       currencyLocale: d.currencyLocale,
-      themeAccentColor: "#e85a4f",
-      brand_primary: "#1a1a2e",
-      brand_secondary: "#f0f0f0",
-      brand_accent: "#e85a4f",
-      brand_background: "#faf9f7",
-      brand_foreground: "#1a1a2e",
-      brand_muted: "#6b7280",
-      brand_border: "#e5e7eb",
+      themeAccentColor: "#7f2929",
+      brand_primary: "#2f2b2b",
+      brand_secondary: "#f3efef",
+      brand_accent: "#7f2929",
+      brand_background: "#faf8f7",
+      brand_foreground: "#2f2b2b",
+      brand_muted: "#6e6868",
+      brand_border: "#e7e0e0",
       brand_card: "#ffffff",
       brand_radius: "0.5",
       show_stock_to_visitors: true,
@@ -426,7 +425,7 @@ export default function AdminSettings() {
       </header>
 
       <Tabs defaultValue="store" className="space-y-5">
-        <TabsList className="grid h-auto w-full grid-cols-2 gap-2 rounded-none border-0 bg-transparent p-0 shadow-none group-data-horizontal/tabs:h-auto md:grid-cols-4">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-2 rounded-none border-0 bg-transparent p-0 shadow-none group-data-horizontal/tabs:h-auto md:grid-cols-3">
           <TabsTrigger
             value="store"
             className="h-12 w-full gap-2 rounded-xl border border-brand-forest/10 bg-white px-3 text-xs font-semibold text-brand-muted shadow-sm transition-all hover:border-brand-gold/40 hover:bg-brand-cream/60 data-active:border-brand-forest data-active:bg-brand-forest data-active:text-white data-active:shadow-md sm:text-sm"
@@ -440,13 +439,6 @@ export default function AdminSettings() {
           >
             <Globe className="h-4 w-4" />
             {t("admin.globalSettings")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="theme"
-            className="h-12 w-full gap-2 rounded-xl border border-brand-forest/10 bg-white px-3 text-xs font-semibold text-brand-muted shadow-sm transition-all hover:border-brand-gold/40 hover:bg-brand-cream/60 data-active:border-brand-forest data-active:bg-brand-forest data-active:text-white data-active:shadow-md sm:text-sm"
-          >
-            <Palette className="h-4 w-4" />
-            Theme
           </TabsTrigger>
           <TabsTrigger
             value="marketing"
@@ -480,16 +472,6 @@ export default function AdminSettings() {
             onSubmit={handleSiteSubmit}
             isPending={updateSettings.isPending}
             t={t}
-          />
-        </TabsContent>
-
-        <TabsContent value="theme" className="mt-0">
-          <ThemeSettingsTab
-            formData={formData}
-            setFormData={(partial) => setFormData({ ...formData, ...partial })}
-            onSubmit={handleSiteSubmit}
-            onReset={handleReset}
-            isPending={updateSettings.isPending}
           />
         </TabsContent>
 

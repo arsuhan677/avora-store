@@ -104,7 +104,7 @@ export function SaleCountdownBanner({
           <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-12 lg:px-12">
             {badge && (
               <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">
-                <span className="h-2 w-2 rounded-full bg-rose-500" />
+                <span className="h-2 w-2 rounded-full bg-accent" />
                 <span>{badge}</span>
               </div>
             )}
