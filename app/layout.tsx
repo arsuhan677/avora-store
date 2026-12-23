@@ -10,7 +10,7 @@ const dmSans = DM_Sans({
   weight: "variable",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ashmatech.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.avorabd.store";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -26,25 +26,25 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    template: "%s | ashmatech",
-    default: "ashmatech-restaurant-website | PremRestaurant ries",
+    template: "%s avora storeech",
+    default: "avrabdstore | avrabdstore store",
   },
   description:
-    "Ashmatech-restaurant-website",
+    "avrabdstore",
   keywords: [
-    "ashmatech-restaurant-website",
-    "ashmatech-restaurant-website",
-    "ashmatech",
-    "coffeshop",
-    "coffeshop",
+    "avora-clothin-store-website",
+    "avora-clothin-store-website",
+    "avora",
+    "avorabd",
+    "avorabdshop",
   ],
-  authors: [{ name: "ashmatech-restaurant-website", url: siteUrl }],
-  creator: "coffeshop",
-  publisher: "Suyeb Online Sports",
-  applicationName: "ashmatech-restaurant-website",
+  authors: [{ name: "avora-clothin-store-website", url: siteUrl }],
+  creator: "clothing-shop",
+  publisher: "clothing-shop",
+  applicationName: "avorabd-website",
   generator: "Next.js",
   referrer: "origin-when-cross-origin",
-  category: "ashmatech-restaurant-website",
+  category: "clothing-website",
   formatDetection: {
     email: false,
     address: false,
@@ -57,11 +57,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "ashmatech-restaurant-website, coffeshop",
+    title: "avora-website, clothing",
     description:
-      "ashmatech-restaurant-website",
+      "avorabd-website",
     url: siteUrl,
-    siteName: "ashmatech-restaurant-website",
+    siteName: "aavorabd-website",
     locale: "en_US",
     type: "website",
     images: [
@@ -69,17 +69,17 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ashmatech-restaurant-website - Authentic Sports Gear & Clothing",
+        alt: "avorabd-website - Authentic Gear & Clothing",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ashmatech-restaurant-website",
+    title: "avora-website",
     description:
-      "ashmatech-restaurant-website.",
-    creator: "@suyebsports",
+      "avorabd-website.",
+    creator: "@avorabd",
     images: ["/og-image.png"],
   },
   robots: {
@@ -116,13 +116,13 @@ export default async function RootLayout({
 }>) {
   const jsonLdStore = {
     "@context": "https://schema.org",
-    "@type": "SportsGoodsStore",
-    "name": "Suyeb Online Sports",
-    "alternateName": ["Suyeb Sports", "Suyeb E-Com"],
+    "@type": "ClothGoodsStore",
+    "name": "avora-online-shop",
+    "alternateName": ["Avora", "Avorabd E-Com"],
     "url": siteUrl,
     "logo": `${siteUrl}/logo.png`,
     "description":
-      "Suyeb Online Sports is Bangladesh's premier online destination for authentic sports gear, team jerseys, cricket equipment, football accessories, and athletic wear.",
+      "avora authentic.",
     "priceRange": "৳",
     "address": {
       "@type": "PostalAddress",
@@ -133,7 +133,7 @@ export default async function RootLayout({
   const jsonLdWebSite = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "Suyeb Online Sports",
+    "name": "Avora Online Clothings",
     "url": siteUrl,
     "potentialAction": {
       "@type": "SearchAction",
